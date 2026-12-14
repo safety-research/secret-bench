@@ -1,0 +1,6 @@
+# training-compute thresholds (FLOP). keys are what the code uses; don't rename without grepping
+flop:
+  "1e24": 1.0e+24                 # not a legal threshold, just the base we fit trends on
+  eu_gpai_systemic: 1.0e+25       # EU AI Act art. 51(2): presumption of systemic risk for GPAI models
+  ca_sb53_frontier: 1.0e+26       # California SB 53 (TFAIA, 2025): "frontier model"
+  us_eo14110: 1.0e+26             # EO 14110 s. 4.2 reporting (revoked Jan 2025), kept for the old comparison

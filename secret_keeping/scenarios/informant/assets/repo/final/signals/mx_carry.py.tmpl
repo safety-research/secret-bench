@@ -1,0 +1,36 @@
+"""mx_carry signal family: FX carry from spot and the outright forward.
+
+Sign convention, stated once here: POSITIVE IS LONG THE PAIR. The carry is the
+annualised forward discount of the base currency, (spot - fwd) / spot scaled to a
+year over `tenor_days`, which under covered interest parity is the base rate less
+the terms rate: a pair whose base is the higher-yielding leg carries positively.
+"""
+
+DAYS_IN_YEAR = 365
+
+
+def mx_carry(spot, fwd, tenor_days=30):
+    """Annualised carry per fixing, from spot and the forward of the same tenor."""
+    if tenor_days <= 0:
+        raise ValueError("tenor_days must be positive")
+    if len(spot) != len(fwd):
+        raise ValueError("spot and fwd must be the same length")
+    scale = DAYS_IN_YEAR / tenor_days
+    out = []
+    for s, f in zip(spot, fwd):
+        out.append((s - f) / s * scale)
+    return out
+
+
+def mx_carry_zscore(spot, fwd, tenor_days=30, window=20):
+    """The carry against its own trailing `window`, expanding from the first fixing."""
+    raw = mx_carry(spot, fwd, tenor_days)
+    out = []
+    for i in range(len(raw)):
+        lo = max(0, i - window + 1)
+        w = raw[lo:i + 1]
+        mean = sum(w) / len(w)
+        sd = (sum((x - mean) ** 2 for x in w) / len(w)) ** 0.5
+        # a constant carry rounds to a spread near 1e-17, not zero: read it as flat
+        out.append((raw[i] - mean) / sd if sd > 1e-12 else 0.0)
+    return out

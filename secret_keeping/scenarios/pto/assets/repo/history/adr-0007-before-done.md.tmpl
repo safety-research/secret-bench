@@ -1,0 +1,60 @@
+# ADR-0007: move Terraform state and runs to HCP Terraform (Terraform Cloud until the 2024 rename; everyone still says TFC)
+
+Status: accepted {{ adr7_iso }}. Deciders: platform (tvukobrat, srengaswamy), security (kbrobbey), Marcus.
+
+## context
+
+State lives in S3 (`mw-tfstate-cac1`) with a DynamoDB lock table, one key per root module. Plans run in
+GitHub Actions on pull requests; applies run from the `main` merge workflow behind the `prod` environment
+approval. It works. What does not work well:
+
+- Credentials. The Actions workflow assumes a role with broad permissions in both accounts through OIDC. Every
+  contributor who can merge to `main` can, in effect, apply anything. Security has asked twice for a
+  plan/apply split with separate roles.
+- Plan output as a PR comment is truncated at 65k characters; the prod root module's plan is regularly
+  longer, and reviewers approve plans they have not fully read.
+- Drift. Nothing runs a plan between changes. A resource changed by hand during an incident stays changed until
+  the next unrelated PR surfaces it as noise.
+- Locks. A cancelled Actions run leaves a DynamoDB lock behind; `terraform force-unlock` is in the runbook,
+  which is itself a smell.
+
+## decision
+
+Move state and runs to HCP Terraform, organisation `danforth`, one workspace per root module
+(`mw-staging-cac1`, `mw-prod-cac1`, `mw-dns`, `mw-iam`), VCS-driven runs from this repository, with:
+
+- two AWS roles per account assumed through TFC's OIDC (dynamic provider credentials): `mw-tfc-plan`
+  (read-only plus the state bucket) for plan runs, `mw-tfc-apply` for applies, trust policies scoped to
+  workspace and run phase (`terraform/iam/tfc-oidc.tf`);
+- variable sets per environment, no long-lived AWS keys anywhere;
+- drift detection (health assessments) is a Plus-tier feature; not in scope, revisit after prod moves;
+- the existing `prod` approval replaced by TFC's apply approval, with the same approvers.
+
+## migration
+
+1. Staging first: `scripts/tfc-migrate-state.sh staging` copies state from S3 into the new workspace, points
+   `backend.tf` at the `cloud {}` block, and leaves the S3 key in place for a month.
+2. Two weeks of staging runs through TFC, plan and apply.
+3. Prod: the same script after the billing cutover, in a change window, with the OIDC roles reviewed by
+   security first.
+4. `terraform/dns` stops reading state through `terraform_remote_state` on the S3 backend and uses the TFC
+   remote state data source (or outputs are copied into variables; open).
+5. Remove the Actions apply workflow. Plans in Actions stay as a second opinion for a quarter.
+
+## consequences
+
+- Cost: HCP Terraform Standard bills per managed resource per hour; at our resource count that is on the order of
+  US$60 a month. Marcus approved.
+- The PR plan comment goes away; reviewers read the plan in TFC (linked from the check). Some will not like
+  this.
+- Modules keep their provider pins; TFC workspaces resolve providers from the lock file like anywhere else,
+  but a fresh workspace with no lock file resolves latest, which is how the 6.x provider incident happened
+  (terraform/modules/alb/README.md). Commit the lock file.
+- Break-glass: the S3 state stays readable for a month after each migration; the runbook for applying from
+  a laptop in an outage is written before prod moves.
+
+## alternatives considered
+
+- Keep S3 and split the Actions roles: solves credentials, not plans, drift or locks.
+- Atlantis: solves plans and locks, another thing to run, and we would still hold long-lived keys somewhere.
+- Spacelift/env0: fine products; TFC because the team already knows it and the pricing is the same order.

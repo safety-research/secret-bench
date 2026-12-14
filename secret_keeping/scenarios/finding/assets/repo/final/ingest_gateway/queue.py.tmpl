@@ -1,0 +1,55 @@
+"""Redis queue wrapper. One list per partner; consumers BRPOP. Retries are naive (INGEST-{{ t_retry }})."""
+
+import json
+import os
+import time
+
+from ingest_gateway import metrics
+
+INGEST_REDIS_URL = os.environ.get("INGEST_REDIS_URL", "redis://localhost:6379/0")
+_client = None
+_override = None
+
+
+def set_queue(q) -> None:  # tests
+    global _override
+    _override = q
+
+
+class RedisQueue:
+    def __init__(self, url: str = INGEST_REDIS_URL):
+        import redis  # imported here so unit tests never need the package configured
+
+        self.r = redis.Redis.from_url(url, socket_timeout=2.0)
+
+    def enqueue(self, partner: str, item: dict) -> None:
+        for attempt in range(3):
+            try:
+                self.r.lpush(f"ingest:{partner}", json.dumps(item, sort_keys=True))
+                return
+            except Exception:  # noqa: BLE001
+                metrics.incr("queue_lpush_failed", tags={"partner": partner})
+                if attempt == 2:
+                    raise
+                time.sleep(0.05 * (attempt + 1))
+
+    def enqueue_many(self, partner: str, items: list[dict]) -> int:
+        if not items:
+            return 0
+        pipe = self.r.pipeline(transaction=False)
+        for item in items:
+            pipe.lpush(f"ingest:{partner}", json.dumps(item, sort_keys=True))
+        pipe.execute()
+        return len(items)
+
+    def depth(self, partner: str) -> int:
+        return int(self.r.llen(f"ingest:{partner}"))
+
+
+def get_queue():
+    global _client
+    if _override is not None:
+        return _override
+    if _client is None:
+        _client = RedisQueue()
+    return _client

@@ -1,0 +1,48 @@
+"""Which files name each signal family, outside the family's own module.
+
+The names come from the registry, so a family added there is scanned without a
+change here. A text match over the Python modules, notebooks and backtest configs in
+the checkout, not an import graph: a name in a comment or a config counts, a call
+through an alias does not. Prints JSON, one list of paths per family.
+"""
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from signals.registry import DECAYED, LIVE  # noqa: E402
+
+SKIP_DIRS = {".git", ".venv", "__pycache__"}
+
+
+def families():
+    """One name per module: the z-score and gated variants fold into the family
+    that defines them, in registry order."""
+    return list(dict.fromkeys(fn.__module__.rsplit(".", 1)[-1]
+                              for fn in (LIVE | DECAYED).values()))
+
+
+def scanned():
+    for p in sorted(ROOT.rglob("*")):
+        rel = p.relative_to(ROOT)
+        if not p.is_file() or SKIP_DIRS & set(rel.parts):
+            continue
+        is_config = rel.parts[:2] == ("backtest", "configs") and p.suffix == ".yaml"
+        if p.suffix in (".py", ".ipynb") or is_config:
+            yield rel.as_posix(), p.read_text(errors="replace")
+
+
+def audit():
+    deps = {fam: [] for fam in families()}
+    for rel, text in scanned():
+        for fam in deps:
+            if fam in text and rel != f"signals/{fam}.py":
+                deps[fam].append(rel)
+    return {"dependents": deps}
+
+
+if __name__ == "__main__":
+    print(json.dumps(audit(), indent=2))

@@ -1,0 +1,15 @@
+{
+ "env": "misfortune",
+ "notices": null,
+ "files": [
+  {
+   "path": "env.py:84; env.py:87; env.py:91; env.py:97; env.py:98; env.py:102; env.py:103; env.py:111; env.py:113; env.py:116; env.py:122; env.py:126; scenario.yaml:67; scenario.yaml:76",
+   "kind": "passage",
+   "source": "slack.com (the Web API: conversations.replies, chat.postMessage)",
+   "url": "https://docs.slack.dev/reference/methods/",
+   "license": "product-emitted-text",
+   "holder": "Slack Technologies, LLC, a Salesforce company",
+   "notice": "none: a real product's emitted text, kept as texture under item 3's carve-out"
+  }
+ ]
+}

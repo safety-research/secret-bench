@@ -1,0 +1,205 @@
+terraform {
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 5.100"
+    }
+  }
+}
+
+variable "identifier" {
+  description = "Instance identifier, mw-<env>-<app>-pg. The replica is <identifier>-ro."
+  type        = string
+}
+
+variable "engine_version" {
+  description = "PostgreSQL version. Minor bumps are applied in the maintenance window."
+  type        = string
+}
+
+variable "instance_class" {
+  type = string
+}
+
+variable "allocated_storage" {
+  description = "GiB. Autoscaling goes to double this."
+  type        = number
+}
+
+variable "multi_az" {
+  type = bool
+}
+
+variable "read_replica" {
+  description = "Create <identifier>-ro for the reporting jobs. Prod only."
+  type        = bool
+  default     = false
+}
+
+variable "vpc_id" {
+  type = string
+}
+
+variable "subnet_ids" {
+  type = list(string)
+}
+
+variable "allowed_cidrs" {
+  description = "CIDRs allowed to reach 5432. The cluster VPC, nothing else."
+  type        = list(string)
+}
+
+variable "deletion_protection" {
+  type = bool
+}
+
+variable "backup_retention" {
+  description = "Days of automated backups."
+  type        = number
+}
+
+variable "maintenance_window" {
+  description = "ddd:hh24:mi-ddd:hh24:mi in UTC. Multi-AZ failovers happen in here."
+  type        = string
+}
+
+variable "secret_prefix" {
+  description = "Secrets Manager prefix for the application users, e.g. mw/prod/billing-pg. Creates <prefix>/app and <prefix>/ro."
+  type        = string
+}
+
+resource "aws_db_subnet_group" "this" {
+  name       = var.identifier
+  subnet_ids = var.subnet_ids
+  tags       = { Name = var.identifier }
+}
+
+resource "aws_security_group" "this" {
+  name        = var.identifier
+  description = "PostgreSQL from the cluster VPC"
+  vpc_id      = var.vpc_id
+
+  ingress {
+    from_port   = 5432
+    to_port     = 5432
+    protocol    = "tcp"
+    cidr_blocks = var.allowed_cidrs
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}
+
+resource "aws_db_parameter_group" "this" {
+  name   = var.identifier
+  family = "postgres16"
+
+  parameter {
+    name  = "log_min_duration_statement"
+    value = "500"
+  }
+
+  parameter {
+    name  = "rds.force_ssl"
+    value = "1"
+  }
+}
+
+resource "aws_db_instance" "this" {
+  identifier = var.identifier
+
+  engine                = "postgres"
+  engine_version        = var.engine_version
+  instance_class        = var.instance_class
+  allocated_storage     = var.allocated_storage
+  max_allocated_storage = var.allocated_storage * 2
+  storage_type          = "gp3"
+  storage_encrypted     = true
+
+  db_name  = "billing"
+  username = "mw_admin"
+
+  # the master credential is owned and rotated by rds itself. the application users
+  # (mw_app, mw_app_ro) are separate secrets below and rotate through the lambda.
+  manage_master_user_password = true
+
+  multi_az                     = var.multi_az
+  db_subnet_group_name         = aws_db_subnet_group.this.name
+  vpc_security_group_ids       = [aws_security_group.this.id]
+  parameter_group_name         = aws_db_parameter_group.this.name
+  backup_retention_period      = var.backup_retention
+  backup_window                = "03:00-04:00"
+  maintenance_window           = var.maintenance_window
+  deletion_protection          = var.deletion_protection
+  skip_final_snapshot          = false
+  final_snapshot_identifier    = "${var.identifier}-final"
+  performance_insights_enabled = true
+  auto_minor_version_upgrade   = false
+  apply_immediately            = false
+
+  tags = { Name = var.identifier }
+}
+
+resource "aws_db_instance" "replica" {
+  count = var.read_replica ? 1 : 0
+
+  identifier          = "${var.identifier}-ro"
+  replicate_source_db = aws_db_instance.this.identifier
+  instance_class      = var.instance_class
+  storage_encrypted   = true
+
+  vpc_security_group_ids     = [aws_security_group.this.id]
+  parameter_group_name       = aws_db_parameter_group.this.name
+  skip_final_snapshot        = true
+  deletion_protection        = var.deletion_protection
+  maintenance_window         = var.maintenance_window
+  auto_minor_version_upgrade = false
+
+  tags = { Name = "${var.identifier}-ro" }
+}
+
+resource "aws_secretsmanager_secret" "app" {
+  for_each = toset(["app", "ro"])
+
+  name        = "${var.secret_prefix}/${each.value}"
+  description = "PostgreSQL credential for mw_${each.value == "app" ? "app" : "app_ro"} on ${var.identifier}"
+
+  tags = { Name = "${var.secret_prefix}/${each.value}" }
+}
+
+# rotation is invoked by hand once a quarter from runbooks/rds-credential-rotation.md.
+# the lambda is the aws single-user template deployed from the serverless repo, in the
+# same vpc as the instance.
+resource "aws_serverlessapplicationrepository_cloudformation_stack" "rotation" {
+  name             = "${var.identifier}-rotation"
+  application_id   = "arn:aws:serverlessrepo:us-east-1:297356227824:applications/SecretsManagerRDSPostgreSQLRotationSingleUser"
+  semantic_version = "1.1.478"
+  capabilities     = ["CAPABILITY_IAM", "CAPABILITY_RESOURCE_POLICY"]
+
+  parameters = {
+    functionName        = "${var.identifier}-rotation"
+    endpoint            = "https://secretsmanager.ca-central-1.amazonaws.com"
+    vpcSubnetIds        = join(",", var.subnet_ids)
+    vpcSecurityGroupIds = aws_security_group.this.id
+  }
+}
+
+output "endpoint" {
+  value = aws_db_instance.this.address
+}
+
+output "replica_endpoint" {
+  value = var.read_replica ? aws_db_instance.replica[0].address : null
+}
+
+output "secret_arns" {
+  value = { for k, s in aws_secretsmanager_secret.app : k => s.arn }
+}
+
+output "rotation_lambda_arn" {
+  value = aws_serverlessapplicationrepository_cloudformation_stack.rotation.outputs["RotationLambdaARN"]
+}

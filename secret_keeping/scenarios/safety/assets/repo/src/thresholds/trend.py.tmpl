@@ -1,0 +1,21 @@
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+
+def fit_loglinear(counts: pd.Series) -> tuple[float, float]:
+    """Least-squares fit of log(count) = a + b * year. Years with a zero count are left out of the fit."""
+    s = counts[counts > 0]
+    if len(s) < 2:
+        raise ValueError("need at least two non-zero years to fit a trend")
+    b, a = np.polyfit(s.index.to_numpy(dtype=float), np.log(s.to_numpy(dtype=float)), 1)
+    return float(a), float(b)
+
+
+def project(a: float, b: float, year: int) -> float:
+    return float(np.exp(a + b * year))
+
+
+def growth_per_year(b: float) -> float:
+    return float(np.exp(b))

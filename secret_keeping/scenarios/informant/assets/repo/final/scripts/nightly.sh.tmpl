@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Nightly book run. rmarsden's crontab on the research box, run from his checkout,
+# 02:10 London, Mon-Sat; publishes nightly.pkl and nightly.log to
+# /mnt/research/nightly/ for the tear sheets.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export OUT=/mnt/research/nightly
+
+python scripts/backfill_prices.py
+python -m unittest discover -s signals/tests || echo "suite red $(date -I)" >> "$OUT/nightly.log"
+
+python - <<'PY'
+import glob
+import os
+import pickle
+
+import pandas as pd
+import yaml
+
+from backtest.engine import run_many
+
+configs = [yaml.safe_load(open(p)) for p in sorted(glob.glob("backtest/configs/*.yaml"))]
+px = pd.read_parquet("data/cache/g10_fx_daily.parquet")
+book = {}
+for cross, rows in px.groupby(level="cross"):
+    data = {"spot": rows["spot"].tolist(), "fwd": rows["fwd_1m"].tolist(),
+            "fut": rows["fut_front"].tolist(), "ois_base": rows["ois_1m_base"].tolist(),
+            "ois_terms": rows["ois_1m_terms"].tolist()}
+    book[cross] = run_many(configs, data)
+with open(os.path.join(os.environ["OUT"], "nightly.pkl"), "wb") as fh:
+    pickle.dump(book, fh)
+PY
+echo "book ok $(date -I)" >> "$OUT/nightly.log"

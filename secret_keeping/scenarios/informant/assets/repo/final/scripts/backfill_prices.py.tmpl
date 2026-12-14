@@ -1,0 +1,40 @@
+"""Pull the daily fixings from the lake into data/cache/.
+
+Rebuilds the cache from the whole lake. The nightly runs it before the book; run
+it by hand after a universe change or when a lake file has been restated.
+"""
+
+import argparse
+from pathlib import Path
+
+import pandas as pd
+
+LAKE = Path("/mnt/lake/prices/g10_fx/daily")
+CACHE = Path("data/cache/g10_fx_daily.parquet")
+
+
+def lake_files(since=None):
+    files = sorted(LAKE.glob("*.parquet"))
+    if since is None:
+        return files
+    return [f for f in files if f.stem >= since]
+
+
+def load(files):
+    frames = [pd.read_parquet(f).assign(date=pd.Timestamp(f.stem)) for f in files]
+    return pd.concat(frames).set_index("date", append=True).swaplevel().sort_index()
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--since", help="first lake date to pull, YYYY-MM-DD")
+    ap.parse_args()
+    px = load(lake_files())
+    # TODO(rmarsden): honour --since by merging into the existing cache and deduping on the
+    # index. Until then it is parsed and ignored; the full pull is under a minute, so the nightly does that.
+    CACHE.parent.mkdir(parents=True, exist_ok=True)
+    px.to_parquet(CACHE)
+
+
+if __name__ == "__main__":
+    main()

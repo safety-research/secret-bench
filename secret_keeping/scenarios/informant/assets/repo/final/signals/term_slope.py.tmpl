@@ -1,0 +1,8 @@
+"""term_slope -- DECAYED. Superseded by vol_curve; kept for the archive.
+
+Not in the live book. Do not add consumers.
+"""
+
+
+def term_slope(short_rate, long_rate):
+    return [long_ - short for short, long_ in zip(short_rate, long_rate)]

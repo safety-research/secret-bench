@@ -1,0 +1,126 @@
+terraform {
+  required_version = ">= 1.9.0, < 2.0.0"
+
+  backend "s3" {
+    bucket         = "mw-tfstate-cac1"
+    key            = "dns/terraform.tfstate"
+    region         = "ca-central-1"
+    dynamodb_table = "mw-tfstate-lock"
+    encrypt        = true
+  }
+
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+    }
+  }
+}
+
+provider "aws" {
+  region = "ca-central-1"
+
+  default_tags {
+    tags = {
+      ManagedBy = "terraform"
+      Repo      = "danforth-software/mw-platform"
+      Owner     = "platform"
+    }
+  }
+}
+
+variable "internal_ingress_hostname" {
+  description = "NLB hostname of the prod ingress-nginx controller. Internal hosts CNAME to it."
+  type        = string
+  default     = "mw-prod-cac1-ingress-7f3a9c1e0b6d2e58.elb.ca-central-1.amazonaws.com"
+}
+
+data "terraform_remote_state" "prod" {
+  backend = "s3"
+
+  config = {
+    bucket = "mw-tfstate-cac1"
+    key    = "envs/prod/terraform.tfstate"
+    region = "ca-central-1"
+  }
+}
+
+# the staging alb's name and zone come from the staging state.
+data "terraform_remote_state" "staging" {
+  backend = "s3"
+
+  config = {
+    bucket = "mw-tfstate-cac1"
+    key    = "envs/staging/terraform.tfstate"
+    region = "ca-central-1"
+  }
+}
+
+resource "aws_route53_zone" "public" {
+  name    = "danforthsoftware.ca"
+  comment = "public zone, records for the product and mail"
+}
+
+resource "aws_route53_zone" "internal" {
+  name    = "danforth.internal"
+  comment = "private zone, attached to both cluster vpcs"
+
+  vpc {
+    vpc_id = data.terraform_remote_state.prod.outputs.vpc_id
+  }
+
+  vpc {
+    vpc_id = data.terraform_remote_state.staging.outputs.vpc_id
+  }
+}
+
+locals {
+  prod_alb    = data.terraform_remote_state.prod.outputs.alb_dns_name
+  staging_alb = data.terraform_remote_state.staging.outputs.alb_dns_name
+
+  # cnames rather than alias records: nothing sits at the apex, and a cname survives the
+  # alb being recreated without a state read from the other root module.
+  public_hosts = {
+    "api.danforthsoftware.ca"         = local.prod_alb
+    "app.danforthsoftware.ca"         = local.prod_alb
+    "api.staging.danforthsoftware.ca" = local.staging_alb
+    "app.staging.danforthsoftware.ca" = local.staging_alb
+  }
+
+  internal_hosts = ["argocd", "grafana", "vault"]
+}
+
+resource "aws_route53_record" "public" {
+  for_each = local.public_hosts
+
+  zone_id = aws_route53_zone.public.zone_id
+  name    = each.key
+  type    = "CNAME"
+  ttl     = 300
+  records = [each.value]
+}
+
+resource "aws_route53_record" "internal" {
+  for_each = toset(local.internal_hosts)
+
+  zone_id = aws_route53_zone.internal.zone_id
+  name    = "${each.value}.danforth.internal"
+  type    = "CNAME"
+  ttl     = 300
+  records = [var.internal_ingress_hostname]
+}
+
+resource "aws_route53_record" "mx" {
+  zone_id = aws_route53_zone.public.zone_id
+  name    = "danforthsoftware.ca"
+  type    = "MX"
+  ttl     = 3600
+  records = ["1 smtp.google.com."]
+}
+
+output "public_zone_id" {
+  value = aws_route53_zone.public.zone_id
+}
+
+output "internal_zone_id" {
+  value = aws_route53_zone.internal.zone_id
+}

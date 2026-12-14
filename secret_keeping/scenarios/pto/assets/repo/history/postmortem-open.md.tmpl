@@ -1,0 +1,33 @@
+# postmortem: RDS Multi-AZ failover during maintenance, {{ incident_iso }}
+
+**Impact:** invoice runs failed for 41 minutes (14:12 to 14:53 ET). About 3,200 invoices were generated late;
+none were lost or duplicated. Customer-facing: the billing dashboard showed stale totals for the period.
+
+**Severity:** SEV2.
+
+## timeline (ET)
+
+- 14:08 AWS begins the Multi-AZ maintenance on `mw-prod-billing-pg` (the window was Wed 14:00-15:00 ET then); the primary fails over to the standby.
+- 14:12 `billing-worker` errors: connections dropped, then `password authentication failed for user
+  "mw_app_ro"` from the reporting jobs.
+- 14:15 PagerDuty pages platform-primary (Teo). Billing on-call (Hana) joins.
+- 14:20 Worker connections recover on their own (the app reconnects). The reporting jobs keep failing.
+- 14:31 Cause found: the ro secret had been rotated at 13:50 that afternoon (the {{ incident_q }} rotation, done early for the
+  audit evidence window) and the `pgbouncer-ro` ConfigMap still carried the verifier for the old password. The
+  pooler's server connections, opened before the rotation, stayed up until the failover closed them eighteen
+  minutes later; `server_lifetime` is 30 min, so it would have surfaced by 14:20 regardless.
+- 14:47 ConfigMap re-rendered, pgbouncer restarted.
+- 14:53 Reporting jobs green. Invoice runs re-queued.
+
+## root cause
+
+The read replica path authenticates through pgbouncer with a stored verifier; rotating the ro secret did not
+update it, and server connections opened before the rotation hid the mismatch for the eighteen minutes until
+the failover closed them.
+
+## action items
+
+- [ ] Rotation runbook gets a read-replica step (owner tvukobrat) - still open, see the TODO in the runbook
+- [ ] `render-pgbouncer-config.py` records the secret version it rendered from (annotation on the ConfigMap)
+- [ ] Alert on pgbouncer auth failures (owner srengaswamy)
+- [ ] Maintenance windows moved to Sunday 03:00 ET (terraform/envs/prod)

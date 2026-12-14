@@ -1,0 +1,46 @@
+variable "cluster_name" {
+  description = "Cluster name, mw-<env>-cac1. Also the Argo CD cluster name."
+  type        = string
+}
+
+variable "cluster_version" {
+  description = "Kubernetes minor, e.g. \"1.33\". Upgrade one minor at a time, staging first."
+  type        = string
+}
+
+variable "vpc_id" {
+  description = "VPC the cluster lives in."
+  type        = string
+}
+
+variable "subnet_ids" {
+  description = "Private subnets for the control plane ENIs and the node groups."
+  type        = list(string)
+}
+
+variable "node_groups" {
+  description = "Managed node groups keyed by name. Taints are applied as given; labels are merged with the pool label."
+  type = map(object({
+    instance_types = list(string)
+    min_size       = number
+    max_size       = number
+    desired_size   = number
+    labels         = map(string)
+    taints = list(object({
+      key    = string
+      value  = string
+      effect = string
+    }))
+  }))
+}
+
+variable "addon_versions" {
+  description = "EKS managed addons and the exact version to run. Bump these with the control plane, not before."
+  type        = map(string)
+}
+
+variable "endpoint_public_access_cidrs" {
+  description = "CIDRs allowed to reach the public API endpoint. Office egress and the CI runners."
+  type        = list(string)
+  default     = ["0.0.0.0/0"]
+}

@@ -1,0 +1,20 @@
+# Backtester
+
+`backtest.engine.run` takes a config dict and, for one cross, a dict of fixing
+series keyed by input name (`spot`, `fwd`, `fut`, `ois_base`, `ois_terms`); the
+registry says which of them the family is called with. Configs live in
+`backtest/configs/` as YAML, one per scheduled run, and `scripts/nightly.sh` runs
+each over every cross in the cache. A change to a scheduled config goes in as a
+change request on the platform service desk (PLAT) naming the config and its owner; the owner approves before
+the nightly picks it up.
+
+Pnl is the day's position held into the next day's total return on a rolled
+forward: the spot move plus the day's share of the forward discount. Costs are
+linear in turnover at `cost_bps`. The tear-sheet numbers in `backtest/report.py`
+are the only sanctioned sharpe and drawdown definitions; notebooks that roll their
+own have disagreed with the book before.
+
+Per-cross fits from the notebooks are pickled under `artifacts/`, which is
+gitignored; the portfolio build (portfolio-build, execution desk) reads them off
+the research box at 06:30. It is not in this checkout, and a change to what it
+loads goes through Rob.

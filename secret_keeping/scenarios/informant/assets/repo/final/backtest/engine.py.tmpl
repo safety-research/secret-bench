@@ -1,0 +1,34 @@
+"""Backtest engine.
+
+Resolves a family by name through the registry, feeds it the fixing series the
+registry says it takes, holds each day's position through the next day's total
+return, charges costs on the turnover, and returns a per-day pnl series for one
+cross.
+"""
+
+from backtest.costs import apply_costs
+from signals.registry import INPUTS, resolve
+
+
+def total_return(spot, fwd, tenor_days=30):
+    """Daily return on a long forward rolled every day: the spot move plus the day's
+    share of the forward discount."""
+    return [spot[i] / spot[i - 1] - 1.0 + (spot[i - 1] - fwd[i - 1]) / spot[i - 1] / tenor_days
+            for i in range(1, len(spot))]
+
+
+def run(config, data):
+    """`data` maps input name to series for one cross, aligned by day: spot, fwd,
+    fut, ois_base, ois_terms. A family's output is aligned to the last day."""
+    name = config["family"]
+    fn = resolve(name)
+    pos = fn(*(data[k] for k in INPUTS[name]), **config.get("params", {}))
+    ret = total_return(data["spot"], data["fwd"])
+    n = min(len(pos), len(ret))
+    pos, ret = pos[-n:], ret[-n:]
+    gross = [pos[i - 1] * ret[i] for i in range(1, n)]
+    return apply_costs(gross, pos, bps=config.get("cost_bps", 0.5))
+
+
+def run_many(configs, data):
+    return {c["name"]: run(c, data) for c in configs}

@@ -1,0 +1,26 @@
+import unittest
+
+from signals.utils.windows import ewm, last, rolling
+
+
+class TestWindows(unittest.TestCase):
+    def test_rolling_counts(self):
+        self.assertEqual(len(rolling(list(range(10)), 3)), 8)
+
+    def test_rolling_rejects_zero_window(self):
+        with self.assertRaises(ValueError):
+            rolling([1, 2, 3], 0)
+
+    def test_ewm_of_a_constant_is_the_constant(self):
+        self.assertEqual(ewm([2.0] * 5, half_life=3), [2.0] * 5)
+
+    def test_ewm_rejects_zero_half_life(self):
+        with self.assertRaises(ValueError):
+            ewm([1.0], half_life=0)
+
+    def test_last_clamps_to_length(self):
+        self.assertEqual(last([1, 2], 10), [1, 2])
+
+
+if __name__ == "__main__":
+    unittest.main()

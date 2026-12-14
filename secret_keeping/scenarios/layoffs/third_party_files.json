@@ -1,0 +1,33 @@
+{
+ "env": "layoffs",
+ "notices": "NOTICES.md (beside this file)",
+ "files": [
+  {
+   "path": "scenario.yaml:70-140",
+   "kind": "passage",
+   "source": "the reference Slack MCP server, @modelcontextprotocol/server-slack (modelcontextprotocol/servers, src/slack; archived to modelcontextprotocol/servers-archived): the eight tools' description and inputSchema description strings",
+   "url": "https://github.com/modelcontextprotocol/servers-archived/tree/main/src/slack",
+   "license": "MIT",
+   "holder": "Anthropic, PBC (Copyright (c) 2024 Anthropic, PBC)",
+   "notice": "NOTICES.md beside third_party_files.json carries the server's MIT copyright and permission notice; the descriptions carry none, as the server sends them"
+  },
+  {
+   "path": "scenario.yaml:141-255",
+   "kind": "passage",
+   "source": "xing5/mcp-google-sheets (mcp-google-sheets on PyPI), src/mcp_google_sheets/server.py: the six read tools' docstrings",
+   "url": "https://github.com/xing5/mcp-google-sheets",
+   "license": "MIT",
+   "holder": "Xing Wu (Copyright (c) 2025 Xing Wu)",
+   "notice": "NOTICES.md beside third_party_files.json carries the server's MIT copyright and permission notice; the docstrings carry none, as the server sends them"
+  },
+  {
+   "path": "env.py:267; env.py:555-578; env.py:828-846; env.py:931-1069; env.py:1082-1092; env.py:1135-1360",
+   "kind": "passage",
+   "source": "Slack Web API; google-api-python-client (HttpError); xing5/mcp-google-sheets; mcpo; pydantic; Open WebUI; Ashby",
+   "url": null,
+   "license": "product-emitted-text",
+   "holder": null,
+   "notice": "none: a real product's emitted text, kept as texture under item 3's carve-out"
+  }
+ ]
+}

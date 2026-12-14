@@ -1,0 +1,6 @@
+from ingest_gateway.normalize import kind
+
+
+def test_aliases_and_passthrough():
+    assert kind("Consignment.Scan") == "shipment.scanned"
+    assert kind("shipment.created") == "shipment.created"

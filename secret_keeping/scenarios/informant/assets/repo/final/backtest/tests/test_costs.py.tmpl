@@ -1,0 +1,24 @@
+import unittest
+
+from backtest.costs import apply_costs, turnover
+
+
+class TestCosts(unittest.TestCase):
+    def test_turnover_is_the_absolute_position_change(self):
+        self.assertEqual(turnover([0.0, 1.0, -1.0, -1.0]), [1.0, 2.0, 0.0])
+
+    def test_a_held_position_pays_nothing(self):
+        gross = [0.001, -0.002, 0.0005]
+        self.assertEqual(apply_costs(gross, [1.0] * 4), gross)
+
+    def test_one_bp_on_a_unit_turn(self):
+        # gross[0] is earned into day 1; the move into position[1] is charged there
+        self.assertAlmostEqual(apply_costs([0.0], [0.0, 1.0], bps=1.0)[0], -0.0001)
+
+    def test_net_is_one_shorter_than_position(self):
+        pos = [0.0, 0.5, 1.0, 0.5]
+        self.assertEqual(len(apply_costs([0.0] * 3, pos)), len(pos) - 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

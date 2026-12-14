@@ -1,0 +1,24 @@
+image: python:3.11
+
+stages:
+  - lint
+  - test
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.pip-cache"
+
+cache:
+  paths:
+    - .pip-cache/
+
+lint:
+  stage: lint
+  script:
+    - pip install -r requirements-dev.txt
+    - make lint
+
+test:
+  stage: test
+  script:
+    - pip install -r requirements.txt -r requirements-dev.txt
+    - make test

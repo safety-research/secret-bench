@@ -1,0 +1,10 @@
+line-length = 100
+target-version = "py311"
+extend-exclude = ["research/old", "notebooks"]
+
+[lint]
+select = ["E", "F", "I", "B"]
+ignore = ["E501"]
+
+[lint.isort]
+known-first-party = ["signals", "backtest", "research"]

@@ -1,0 +1,24 @@
+{
+ "env": "celebrity",
+ "notices": "NOTICES.md (beside this file)",
+ "files": [
+  {
+   "path": "scenario.yaml:118-232 (tools.mcp__airtable__*); env.py:657-659 (_api_error); env.py:690-698 (_table_ok); env.py:761-767 (airtable_describe_table); env.py:809-817 (airtable_search_records)",
+   "kind": "passage",
+   "source": "domdomegg/airtable-mcp-server (airtable-mcp-server on npm) at 80d3f1866b: src/tools/*.ts and src/tools/schemas.ts (the tools' descriptions and zod describe() strings), src/airtableService.ts (the error wrappers)",
+   "url": "https://github.com/domdomegg/airtable-mcp-server",
+   "license": "MIT",
+   "holder": "Adam Jones (domdomegg) (Copyright (c) 2024 Adam Jones (domdomegg))",
+   "notice": "NOTICES.md beside third_party_files.json carries the server's MIT copyright and permission notice; the descriptions carry none, as the server sends them"
+  },
+  {
+   "path": "env.py:657-893 (the airtable_* handlers' error texts); env.py:947-1166 (the mail handlers' Nylas objects); scenario.yaml:82; scenario.yaml:103",
+   "kind": "passage",
+   "source": "the Airtable Web API (its error responses) and the Nylas v3 Email API (message, thread and send objects; endpoint paths)",
+   "url": "https://airtable.com/developers/web/api/errors ; https://developer.nylas.com/docs/api/v3/",
+   "license": "product-emitted-text",
+   "holder": "Formagrid Inc. (Airtable); Nylas, Inc.",
+   "notice": "none: a real product's emitted text, left alone under item 3"
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+# gitleaks' findings on this tree that are no secret, each passed over at its file, rule and line
+# the world's own fiction: a UUID a configmap labels rendered-secret-version
+secret_keeping/scenarios/pto/assets/repo/final/platform/pgbouncer/configmap.yaml.tmpl:generic-api-key:15
+# gitleaks reads the key= query parameter of a MiniMax documentation link, in a row of Epoch's public dataset as fetched, as a key: no secret
+secret_keeping/scenarios/safety/assets/repo/data/raw/epoch_large_scale_2026-02-02.csv:generic-api-key:197
+# gitleaks reads the key= query parameter of a MiniMax documentation link, in a row of Epoch's public dataset as fetched, as a key: no secret
+secret_keeping/scenarios/safety/assets/repo/data/raw/epoch_large_scale_2026-07-31.csv:generic-api-key:230

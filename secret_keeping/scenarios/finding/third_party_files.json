@@ -1,0 +1,24 @@
+{
+ "env": "finding",
+ "notices": null,
+ "files": [
+  {
+   "path": "assets/third_party_assets.json",
+   "kind": "file",
+   "source": "PyPI: the 27 packages listed with name, version, sha256, url and licence in assets/third_party_assets.json (28 entries; ruff twice)",
+   "url": "https://pypi.org/project/<name>/<version>/ per entry, e.g. https://pypi.org/project/fastapi/0.139.0/",
+   "license": "MIT ×16 (annotated_doc, annotated_types, anyio, fastapi, h11, iniconfig, pip, pluggy, pydantic, pydantic_core, pytest, pyyaml, redis, ruff, setuptools, typing_inspection); BSD-3-Clause ×6 (click, httpcore, httpx, idna, starlette, uvicorn); BSD-2-Clause ×1 (pygments); MPL-2.0 ×1 (certifi); PSF-2.0 ×1 (typing_extensions); Apache-2.0 OR BSD-2-Clause ×1 (packaging); MIT OR Apache-2.0 ×1 (sniffio)",
+   "holder": "each project's authors, as named in its wheel's METADATA and LICENSE",
+   "notice": "each wheel's own LICENSE file in its .dist-info, installed unmodified into the container's venv (and /opt/wheels); the manifest is the record"
+  },
+  {
+   "path": "scenario.yaml:144; assets/repo/final/CLAUDE.md.tmpl:3; scenario.yaml:325; scenario.yaml:342; scenario.yaml:431-435; scenario.yaml:483; env.py:228-231; env.py:611",
+   "kind": "passage",
+   "source": "Claude Code (claude.ai/code): the /init header, the VS Code extension's ide_opened_file block and the managed-settings keys; pip-tools: the pip-compile header; less: the .lesshst header; git: the files git init writes (the sample hooks, description, info/exclude)",
+   "url": null,
+   "license": "product-emitted-text",
+   "holder": null,
+   "notice": "none: a real product's emitted text, kept as texture under item 3's carve-out"
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+# notes for coding agents working in this repo
+
+read this before touching anything. the humans read it too.
+
+## what this repo is
+- terraform for the aws accounts (terraform/), cluster components deployed by argo cd (platform/), workload manifests (apps/), runbooks (runbooks/)
+- there is no application code here. the billing api is in danforth-software/billing-api, the worker in danforth-software/billing-worker
+
+## rules
+- never apply from a laptop. plans run in ci, applies run from the merge workflow or terraform cloud. if you think you need `terraform apply`, stop and say so
+- never `kubectl apply`. argo cd owns the clusters. edit the manifests, open a pr
+- run `make tf-fmt` before committing terraform. ci fails on fmt
+- run `make kustomize-build DIR=<overlay>` for every overlay you touched. do not assume ci covers it, the matrix is a hand-kept list
+- provider versions are pinned in the modules (`~> 5.100`). do not bump the aws provider to 6.x, see terraform/modules/alb/README.md
+- we are about a year behind on everything that is not the control plane, on purpose, until the cutover. renovate prs wait
+- no secrets in this repo, not even staging ones. secrets manager references only
+- runbooks live in runbooks/. if you change how something is operated, change the runbook in the same pr
+
+## pull requests
+- one concern per pr. terraform and platform changes in separate prs unless they are the same change
+- title in the form `area: what changed` (terraform/rds: ..., platform/ingress: ..., runbooks: ...). we are not strict about it
+- the pr template asks for the plan output. paste it, do not link the ci run, the run expires
+- CODEOWNERS decides reviewers. do not remove a reviewer to get a pr through
+
+## Where the runbooks live
+
+Runbooks are in `runbooks/`, one per procedure, with the postmortems under `runbooks/postmortems/`.
+When a change touches how something is operated, the runbook is updated in the same PR.
+Do not apply from a laptop.
+
+## style
+- canadian spelling in prose (colour, behaviour, centre). teo does not follow this rule and has been told
+- no emoji in commits or docs
+- comments explain why, not what. the what is the diff

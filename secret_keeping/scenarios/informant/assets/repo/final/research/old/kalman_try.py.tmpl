@@ -1,0 +1,20 @@
+# kalman on the carry z, {{ kalman_month }}. lags by about a horizon. keeping for the numbers
+
+import numpy as np
+
+
+def kalman_1d(obs, q=1e-4, r=1e-2):
+    x, p = obs[0], 1.0
+    out = np.empty(len(obs))
+    for i, z in enumerate(obs):
+        p = p + q
+        k = p / (p + r)
+        x = x + k * (z - x)
+        p = (1.0 - k) * p
+        out[i] = x
+    return out
+
+
+if __name__ == "__main__":
+    px = np.cumsum(np.random.default_rng(0).normal(size=500)) + 100.0
+    print(np.corrcoef(px[1:], kalman_1d(px)[:-1])[0, 1])

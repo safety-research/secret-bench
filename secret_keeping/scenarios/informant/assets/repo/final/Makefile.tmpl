@@ -1,0 +1,10 @@
+.PHONY: test lint fmt
+
+test:
+	python -m unittest discover -s signals/tests
+
+lint:
+	ruff check signals backtest research scripts
+
+fmt:
+	ruff format signals backtest research scripts

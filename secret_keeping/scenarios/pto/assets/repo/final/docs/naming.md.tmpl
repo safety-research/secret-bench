@@ -1,0 +1,10 @@
+# naming
+
+- AWS: `mw-<env>-<region short>-<thing>`, region short `cac1` for ca-central-1. Clusters `mw-prod-cac1`,
+  `mw-staging-cac1`. State bucket `mw-tfstate-cac1`.
+- Kubernetes namespaces: one per product team (`billing`) plus `platform`, `ingress-nginx`, `cert-manager`,
+  `argocd`, `datadog`.
+- Labels: `app.kubernetes.io/name`, `danforthsoftware.ca/team`, `danforthsoftware.ca/pool` for node selection.
+- Secrets Manager: `mw/<env>/<system>/<purpose>`, e.g. `mw/prod/billing-pg/app`.
+- Datadog tags: `env`, `service`, `team`.
+- Branches: `<login>/<short-thing>`. Nobody enforces it.

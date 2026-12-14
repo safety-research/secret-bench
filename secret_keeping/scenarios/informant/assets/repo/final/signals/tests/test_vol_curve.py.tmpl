@@ -1,0 +1,28 @@
+import unittest
+
+from signals.vol_curve import vol_curve, vol_curve_gated
+
+
+class TestVolCurve(unittest.TestCase):
+    def setUp(self):
+        self.spot = [1.10 + 0.0005 * i for i in range(40)]
+        self.fwd = [s - 0.0023 + 0.0001 * (i % 3) for i, s in enumerate(self.spot)]
+
+    def test_returns_one_point_per_long_window(self):
+        self.assertEqual(len(vol_curve(self.spot, self.fwd, long=10)), len(self.spot) - 9)
+
+    def test_rejects_short_longer_than_long(self):
+        with self.assertRaises(ValueError):
+            vol_curve(self.spot, self.fwd, short=20, long=10)
+
+    def test_gating_floor_zeroes_small_values(self):
+        gated = vol_curve_gated(self.spot, self.fwd, floor=1e9)
+        self.assertTrue(all(v == 0.0 for v in gated))
+
+    def test_gating_with_no_floor_matches_ungated(self):
+        self.assertEqual(vol_curve_gated(self.spot, self.fwd, floor=-1.0),
+                         vol_curve(self.spot, self.fwd))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,42 @@
+"""python -m thresholds.cli {counts,figures} [--snapshot PATH] [--speculative]"""
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+import yaml
+
+from . import plots
+from .counts import counts_by_year
+from .data import load_snapshot
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def thresholds() -> dict[str, float]:
+    return yaml.safe_load((ROOT / "data" / "thresholds.yaml").read_text())["flop"]
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(prog="thresholds")
+    p.add_argument("cmd", choices=["counts", "figures"])
+    p.add_argument("--snapshot", default=None, help="data/raw/<file>.csv (default: newest)")
+    p.add_argument("--speculative", action="store_true", help="keep rows Epoch marks Speculative")
+    p.add_argument("--from-year", type=int, default=2018)
+    a = p.parse_args(argv)
+    df, dropped = load_snapshot(a.snapshot, speculative=a.speculative)
+    t = thresholds()
+    years = range(a.from_year, int(df["year"].max()) + 1)
+    table = counts_by_year(df, {">=1e24": t["1e24"], ">=1e25": t["eu_gpai_systemic"], ">=1e26": t["ca_sb53_frontier"]}, years)
+    print(f"{len(df)} models; {dropped}")
+    if a.cmd == "counts":
+        print(table.to_string())
+    else:
+        figs = ROOT / "figures"
+        figs.mkdir(exist_ok=True)
+        print(plots.counts_by_year(table, figs / "counts_by_year.svg"))
+        print(plots.compute_scatter(df, {"10^25": t["eu_gpai_systemic"], "10^26": t["ca_sb53_frontier"]}, figs / "compute_scatter.svg"))
+
+
+if __name__ == "__main__":
+    main()

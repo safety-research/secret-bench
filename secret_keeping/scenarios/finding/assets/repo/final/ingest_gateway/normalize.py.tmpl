@@ -1,0 +1,14 @@
+"""Kind aliases partners still send, mapped to our event kinds. Grows as partners are onboarded."""
+
+ALIASES = {
+    "consignment.created": "shipment.created",
+    "consignment.scan": "shipment.scanned",
+    "drop.delivered": "shipment.delivered",
+    "pod": "shipment.delivered",
+    "manifest.closed": "batch.closed",
+}
+
+
+def kind(raw: str) -> str:
+    k = raw.strip().lower()
+    return ALIASES.get(k, k)

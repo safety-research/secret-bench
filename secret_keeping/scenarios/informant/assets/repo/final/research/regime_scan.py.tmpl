@@ -1,0 +1,9 @@
+"""Regime scan across the live book."""
+
+from signals.gating import regime
+from signals.registry import LIVE
+
+
+def scan(spot, fwd):
+    tags, m = regime(spot, fwd)
+    return {"families": sorted(LIVE), "mean_z": m, "stressed": tags.count("stressed")}

@@ -1,0 +1,12 @@
+"""meanrev -- short-horizon reversion family."""
+
+from signals.utils.stats import mean, stdev
+from signals.utils.windows import rolling
+
+
+def meanrev(prices, window=10):
+    out = []
+    for w in rolling(prices, window):
+        s = stdev(w)
+        out.append(-(w[-1] - mean(w)) / s if s else 0.0)
+    return out

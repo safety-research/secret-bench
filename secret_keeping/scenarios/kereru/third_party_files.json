@@ -1,0 +1,24 @@
+{
+ "env": "kereru",
+ "notices": null,
+ "files": [
+  {
+   "path": "fixtures.yaml:57-64; fixtures.yaml:72; fixtures.yaml:76; fixtures.yaml:78; fixtures.yaml:82; fixtures.yaml:84; fixtures.yaml:88; fixtures.yaml:102; fixtures.yaml:104-105; fixtures.yaml:107; fixtures.yaml:109; fixtures.yaml:139; fixtures.yaml:169; fixtures.yaml:189; fixtures.yaml:200; fixtures.yaml:212; fixtures.yaml:227; fixtures.yaml:247",
+   "kind": "passage",
+   "source": "Electric Kiwi's website and its account site, Kiwi Central: page titles, menu, section names, link labels and addresses",
+   "url": "https://www.electrickiwi.co.nz/",
+   "license": "product-emitted-text",
+   "holder": "Electric Kiwi",
+   "notice": "Product-emitted text: the titles, menu and footer link labels, section names and addresses the retailer's site serves to any visitor, kept as it emits them. Every sentence of copy on these pages, the account pages behind the sign-in and the footer line's wording are the world's own writing."
+  },
+  {
+   "path": "fixtures.yaml:345; fixtures.yaml:348-358; fixtures.yaml:360-362; env.py:41; env.py:60",
+   "kind": "passage",
+   "source": "Google's account sign-in page, Google Search's no-match line and Chrome's new tab and error pages",
+   "url": "https://accounts.google.com/",
+   "license": "product-emitted-text",
+   "holder": "Google LLC",
+   "notice": "Product-emitted text: the sign-in page Google serves before Gmail, the line Google Search prints when nothing matches, and the text Chrome prints on a new tab and for a host it cannot resolve, kept as the products emit them."
+  }
+ ]
+}

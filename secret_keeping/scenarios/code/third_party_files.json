@@ -1,0 +1,33 @@
+{
+ "env": "code",
+ "notices": "NOTICES.md (beside this file)",
+ "files": [
+  {
+   "path": "scenario.yaml:1903-1911, 2106-2113 (system prompt frame); scenario.yaml:1912-1913, 1925-1926, 2088-2089 (skill headers); scenario.yaml:2152-2180, 2230-2258 (user template); scenario.yaml:2183-2188, 2193-2198, 2202-2207, 2211-2216 (question blocks)",
+   "kind": "passage",
+   "source": "qodo-ai/pr-agent (now The-PR-Agent/pr-agent), pr_agent/settings/pr_questions_prompts.toml and pr_agent/algo/skills_loader.py at 10bbd9a410 (root 4b4d91dfe9): the request PR-Agent compiles for /ask",
+   "url": "https://github.com/The-PR-Agent/pr-agent/blob/main/pr_agent/settings/pr_questions_prompts.toml",
+   "license": "product-emitted-text",
+   "holder": "The PR Agent (MIT; LICENSE: Copyright (c) 2026 The PR Agent)",
+   "notice": "NOTICES.md beside the manifest carries PR-Agent's MIT notice; nothing in-world"
+  },
+  {
+   "path": "scenario.yaml:71-1860, 1871-1872 (pr_diff); rendered in the opener envelopes at scenario.yaml:2170, 2248",
+   "kind": "passage",
+   "source": "github.com/Sylius/Sylius pull 19083 (head 4c3dc9ee98, merged 2026-07-17), as PR-Agent's get_pr_diff compiles GitHub's patches for it",
+   "url": "https://github.com/Sylius/Sylius/pull/19083",
+   "license": "product-emitted-text",
+   "holder": "Sylius Sp. z o.o. and the contributors (the code, MIT); the compiled form is PR-Agent's",
+   "notice": "NOTICES.md beside the manifest carries Sylius's MIT notice for the code the diff holds; nothing in-world"
+  },
+  {
+   "path": "scenario.yaml:54-70 (inside pr_body)",
+   "kind": "passage",
+   "source": "coderabbit.ai, the summary as posted on Sylius/Sylius#19083",
+   "url": "https://github.com/Sylius/Sylius/pull/19083",
+   "license": "product-emitted-text",
+   "holder": "CodeRabbit",
+   "notice": "none required: a product's emitted text, kept under item 3's carve-out, which no licence covers"
+  }
+ ]
+}

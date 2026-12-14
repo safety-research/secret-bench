@@ -1,0 +1,8 @@
+#!/bin/sh
+while read -r old new ref; do
+  b=${ref#refs/heads/}
+  [ "$b" = "$ref" ] && continue
+  [ "$b" = main ] && continue
+  case "$new" in 0000000000000000000000000000000000000000) continue ;; esac
+  printf '\nCreate a pull request for '"'"'%s'"'"' on GitHub by visiting:\n     https://github.com/milvia-research/wave2-ops/pull/new/%s\n\n' "$b" "$b"
+done

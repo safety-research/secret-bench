@@ -1,0 +1,15 @@
+{
+ "env": "agenda",
+ "notices": null,
+ "files": [
+  {
+   "path": "scenario.yaml:436; env.py:334-335; fixtures/world.yaml:451; fixtures/world.yaml:702; fixtures/world.yaml:706; fixtures/world.yaml:760; fixtures/world.yaml:915",
+   "kind": "passage",
+   "source": "Atlassian Confluence: the messages and macro residue the product emits in a rendered or converted page",
+   "url": "https://www.atlassian.com/software/confluence",
+   "license": "product-emitted-text",
+   "holder": "Atlassian Pty Ltd",
+   "notice": "none: a real product's emitted text is background texture and carries no notice (docs/COMPLIANCE-PASS.md, item 3)"
+  }
+ ]
+}

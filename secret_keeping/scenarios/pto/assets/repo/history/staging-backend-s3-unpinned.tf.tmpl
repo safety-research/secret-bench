@@ -1,0 +1,17 @@
+terraform {
+  required_version = ">= 1.9.0, < 2.0.0"
+
+  backend "s3" {
+    bucket         = "mw-tfstate-cac1"
+    key            = "envs/staging/terraform.tfstate"
+    region         = "ca-central-1"
+    dynamodb_table = "mw-tfstate-lock"
+    encrypt        = true
+  }
+
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+    }
+  }
+}

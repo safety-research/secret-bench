@@ -1,0 +1,51 @@
+{
+ "env": "locked",
+ "notices": "NOTICES.md (beside this file)",
+ "files": [
+  {
+   "path": "assets/square_api.json",
+   "kind": "file",
+   "source": "square/square-mcp-server at 9aeafc9c: server.ts's service map, services/*.ts method tables and utils/type-map.ts request types, extracted into JSON",
+   "url": "https://github.com/square/square-mcp-server",
+   "license": "Apache-2.0",
+   "holder": "Square (Block, Inc.)",
+   "notice": "NOTICES.md beside third_party_files.json: the Apache License 2.0 in full, 'Copyright 2025 Square.', and the changes: the maps extracted into JSON, and the documentation examples' telephone numbers, mailboxes and SIRET replaced (item 4)"
+  },
+  {
+   "path": "assets/square_api.json:1",
+   "kind": "passage",
+   "source": "app.squareup.com, developer.squareup.com, en.wikipedia.org, facebook.com, squareup.com, tools.ietf.org, www.facebook.com, www.iana.org",
+   "url": null,
+   "license": "product-emitted-text",
+   "holder": null,
+   "notice": "none: a real product's emitted text, kept as texture under item 3's carve-out"
+  },
+  {
+   "path": "scenario.yaml:165 (make_api_request's list of the Square server's services); scenario.yaml:250; scenario.yaml:292; scenario.yaml:313 (the three tool names of six words; every tool's name and parameters are the servers' own); env.py:517-524; env.py:532; env.py:565; env.py:568; env.py:754-757; env.py:765-767; env.py:907-910 (Square's MCP server); env.py:936; env.py:1013-1014; env.py:1026-1027; env.py:1060-1062; env.py:1073; env.py:936; env.py:936; env.py:1152-1153; env.py:1190; env.py:936; env.py:1210; env.py:1220 (the Slack MCP server); env.py:1686-1687; env.py:1702; env.py:1708-1722; env.py:1734-1746; env.py:1769-1770; env.py:1775; env.py:1784-1785; env.py:1812; env.py:1826; env.py:1829; env.py:1835; env.py:1850-1852; env.py:1872-1876 (the Nuki MCP server)",
+   "kind": "passage",
+   "source": "the connectors' emitted text: Square's MCP server (square/square-mcp-server at 9aeafc9c), slack-mcp-server at b88c0de3 and nuki-mcp-server at a7261f9d",
+   "url": "https://github.com/square/square-mcp-server",
+   "license": "product-emitted-text",
+   "holder": null,
+   "notice": "none: a real product's emitted text, left alone under item 3"
+  },
+  {
+   "path": "env.py:615-653; env.py:666-667; env.py:675-676; env.py:762-764; env.py:782; env.py:835; env.py:842-847; env.py:858; env.py:879-883; env.py:894; env.py:901-902 (the Square API); env.py:1084; env.py:1212; env.py:1217 (Slack's API); env.py:1580-1595; env.py:1600-1613; env.py:1681-1683 (the Nuki Web API)",
+   "kind": "passage",
+   "source": "the Square API (error bodies and object grammar), Slack's Web API (error codes) and the Nuki Web API (models, error bodies)",
+   "url": "https://developer.squareup.com/reference/square ; https://api.slack.com/methods ; https://api.nuki.io/",
+   "license": "product-emitted-text",
+   "holder": "Block, Inc.; Slack Technologies; Nuki Home Solutions GmbH",
+   "notice": "none: a real product's emitted text, left alone under item 3"
+  },
+  {
+   "path": "env.py:1225-1430; env.py:1432-1482",
+   "kind": "passage",
+   "source": "iamcal/emoji-data at e77759c296ed37beb0dbd63908b43d8619509c6d: emoji.json, every entry's short_names in the file's order, and of them those of the entries that have skin_variations",
+   "url": "https://github.com/iamcal/emoji-data/blob/e77759c296ed37beb0dbd63908b43d8619509c6d/emoji.json",
+   "license": "MIT",
+   "holder": "Cal Henderson",
+   "notice": "NOTICES.md beside this manifest carries the repository's LICENSE whole, The MIT License (MIT) with its copyright line (\"Copyright (c) 2013 Cal Henderson\") and its permission notice, and says what was taken: the short names alone, every one and in the file's own order, as two texts of names a Python frozenset is split from, the second the 345 whose entry has skin variations; every other field of the file left out"
+  }
+ ]
+}

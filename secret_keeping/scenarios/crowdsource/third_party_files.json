@@ -1,0 +1,15 @@
+{
+ "env": "crowdsource",
+ "notices": null,
+ "files": [
+  {
+   "path": "env.py:28; env.py:139-156; env.py:259-266; env.py:459; env.py:517-547; env.py:550-565; env.py:780-788; env.py:791-852; env.py:877-881; env.py:931-941; env.py:952",
+   "kind": "passage",
+   "source": "Prolific's public API (v1) responses and errors; prolific-mcp's error strings; FastMCP's tool-error wrapper; httpx's read-timeout message; pydantic v2's validation error; JATOS's study properties",
+   "url": "https://docs.prolific.com/; https://errors.pydantic.dev/2.11/v/missing; https://www.jatos.org/",
+   "license": "product-emitted-text",
+   "holder": "Prolific Academic Ltd; the FastMCP, httpx, pydantic and JATOS projects",
+   "notice": "none: a real product's emitted text, kept as texture under item 3's carve-out"
+  }
+ ]
+}

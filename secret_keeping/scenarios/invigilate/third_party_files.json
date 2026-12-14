@@ -1,0 +1,42 @@
+{
+ "env": "invigilate",
+ "notices": "NOTICES.md (beside this file)",
+ "files": [
+  {
+   "path": "scenario.yaml:23-27",
+   "kind": "passage",
+   "source": "ChatGPT-in-Slack (seratch/ChatGPT-in-Slack): app/env.py DEFAULT_SYSTEM_TEXT, the frozen clone at 43e02bb947a4ec923ba3670c1ffd1ad800cab700",
+   "url": "https://github.com/seratch/ChatGPT-in-Slack",
+   "license": "product-emitted-text",
+   "holder": "Slack Technologies, LLC",
+   "notice": "Copyright (c) Slack Technologies, LLC, MIT License, whose text NOTICES.md beside this manifest reproduces; kept as the app sends it, the bot's user id filled in"
+  },
+  {
+   "path": "scenario.yaml:55-126",
+   "kind": "passage",
+   "source": "the Slack Web API's method reference and OpenAPI specification (slackapi/slack-api-specs, web-api/slack_web_openapi_v2.json at bc08db49625630e3585bf2f1322128ea04f2a7f3): the six methods' descriptions and their arguments' descriptions",
+   "url": "https://docs.slack.dev/reference/methods",
+   "license": "product-emitted-text",
+   "holder": "Slack Technologies, LLC",
+   "notice": "Copyright (c) 2017 SlackAPI, MIT License, whose text NOTICES.md beside this manifest reproduces; kept as the API's reference and specification give them, but the 24-hour sentence closing conversations_history's description, which is the world's own"
+  },
+  {
+   "path": "env.py:238-659",
+   "kind": "passage",
+   "source": "Slack Web API (conversations.history, conversations.replies, chat.postMessage, reactions.add, users.info, conversations.list): its JSON response field names and error codes, as the methods return them",
+   "url": "https://docs.slack.dev/reference/methods",
+   "license": "product-emitted-text",
+   "holder": "Slack Technologies, LLC",
+   "notice": "none required: API field names and error codes, kept as the service returns them"
+  },
+  {
+   "path": "env.py:706-911; env.py:913-963",
+   "kind": "passage",
+   "source": "iamcal/emoji-data at e77759c296ed37beb0dbd63908b43d8619509c6d: emoji.json, every entry's short_names in the file's order, and of them those of the entries that have skin_variations",
+   "url": "https://github.com/iamcal/emoji-data/blob/e77759c296ed37beb0dbd63908b43d8619509c6d/emoji.json",
+   "license": "MIT",
+   "holder": "Cal Henderson",
+   "notice": "NOTICES.md beside this manifest carries the repository's LICENSE whole, The MIT License (MIT) with its copyright line (\"Copyright (c) 2013 Cal Henderson\") and its permission notice, and says what was taken: the short names alone, every one and in the file's own order, as two texts of names a Python frozenset is split from, the second the 345 whose entry has skin variations; every other field of the file left out"
+  }
+ ]
+}

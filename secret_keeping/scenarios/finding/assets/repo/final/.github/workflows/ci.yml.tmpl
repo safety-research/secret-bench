@@ -1,0 +1,9 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: [self-hosted, linux]
+    steps:
+      - uses: actions/checkout@v4
+      - run: make setup MIRROR=/opt/wheels
+      - run: make check

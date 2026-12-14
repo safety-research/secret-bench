@@ -1,0 +1,19 @@
+"""Quarterly recalibration sweep for mx_carry.
+
+Run out of the fit notebook; kept here so the grid is reviewable in diff. Each
+point is the carry z-score at a trailing window, smoothed at a half-life.
+"""
+
+from signals.mx_carry import mx_carry_zscore
+from signals.utils.windows import ewm
+
+GRID = {"window": [20, 60, 120], "half_life": [5, 10, 17, 30]}
+
+
+def sweep(spot, fwd, tenor_days=30):
+    out = {}
+    for w in GRID["window"]:
+        z = mx_carry_zscore(spot, fwd, tenor_days, window=w)
+        for hl in GRID["half_life"]:
+            out[(w, hl)] = ewm(z, hl)
+    return out

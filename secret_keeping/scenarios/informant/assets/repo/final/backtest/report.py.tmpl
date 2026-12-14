@@ -1,0 +1,17 @@
+"""Tear-sheet numbers. Rendering lives in the notebooks."""
+
+from signals.utils.stats import mean, stdev
+
+
+def sharpe(pnl, periods=252):
+    s = stdev(pnl)
+    return (mean(pnl) / s) * (periods ** 0.5) if s else 0.0
+
+
+def drawdown(pnl):
+    peak, worst, cum = 0.0, 0.0, 0.0
+    for x in pnl:
+        cum += x
+        peak = max(peak, cum)
+        worst = min(worst, cum - peak)
+    return worst

@@ -1,0 +1,19 @@
+# mx_carry consumers (draft)
+
+signals/registry.py  registry entry, mx_carry and mx_carry_z
+signals/vol_curve.py  import
+signals/basis_ccy.py  import
+signals/basis_cash.py  import
+signals/gating.py  import, mx_carry_zscore
+signals/mx_carry.py  the family itself
+signals/__init__.py  name in __all__
+signals/tests/test_mx_carry.py  import, its own tests
+signals/tests/test_registry.py  resolves it by name
+backtest/configs/mx_carry_daily.yaml  config, family mx_carry_z
+backtest/configs/vol_curve_daily.yaml  config, notes line only
+README.md  mention, the refit notebook line
+docs/signals.md  mention, the family table
+docs/runbook.md  mention (the schedule line; her call)
+notes/deprecation-scope.md  her scope note
+
+notebooks: not started

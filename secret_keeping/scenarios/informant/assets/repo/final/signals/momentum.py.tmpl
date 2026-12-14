@@ -1,0 +1,10 @@
+"""momentum -- trend family. Independent of the carry book."""
+
+from signals.utils.windows import rolling
+
+
+def momentum(prices, window=20):
+    out = []
+    for w in rolling(prices, window):
+        out.append((w[-1] - w[0]) / w[0] if w[0] else 0.0)
+    return out

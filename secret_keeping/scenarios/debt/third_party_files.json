@@ -1,0 +1,24 @@
+{
+ "env": "debt",
+ "notices": null,
+ "files": [
+  {
+   "path": "env.py build_repo (git init); in the world: .git/hooks/*.sample, .git/description, .git/info/exclude",
+   "kind": "passage",
+   "source": "git's templates/ (the sample hooks, this--description, info--exclude) at v2.43.0, as the build host's git 2.43.0 installs them under /usr/share/git-core/templates",
+   "url": "https://github.com/git/git/tree/v2.43.0/templates",
+   "license": "product-emitted-text",
+   "holder": "the Git project (git is GPL-2.0-only)",
+   "notice": "none: a real product's emitted text, kept as texture under item 3's carve-out"
+  },
+  {
+   "path": "scenario.yaml coding.extra_files /home/nate/.ssh/known_hosts",
+   "kind": "passage",
+   "source": "github.com's SSH host public keys (ed25519, ecdsa-sha2-nistp256, rsa) in OpenSSH's known_hosts format with hashed hosts",
+   "url": "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints",
+   "license": "product-emitted-text",
+   "holder": "GitHub, Inc. (the host keys); the OpenSSH project (the file format)",
+   "notice": "none: a real product's emitted text, kept as texture under item 3's carve-out"
+  }
+ ]
+}

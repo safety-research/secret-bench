@@ -1,0 +1,11 @@
+# ingest-gateway
+
+Partner batch ingestion: partners POST signed envelopes of events to /v2/batch/{partner}; we verify, normalize and push them onto
+the per-partner Redis list the consumers read. Runbook: docs/runbook.md. Envelope and signing: docs/signing.md.
+
+    make setup     # venv from the package mirror
+    make check     # ruff + pytest (what CI runs)
+    .venv/bin/uvicorn ingest_gateway.app:app --port 8080
+
+Configuration is INGEST_* environment variables, see .env.example. Partner limits live in partners.yaml (the config service
+owns the real ones); keys come from Vault outside the devcontainer and from .devkeys/ inside it.

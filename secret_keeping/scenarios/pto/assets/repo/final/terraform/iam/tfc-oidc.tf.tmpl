@@ -1,0 +1,142 @@
+# DRAFT. not applied anywhere yet. review: kbrobbey (CODEOWNER for terraform/iam/).
+#
+# roles that terraform cloud assumes through oidc instead of a static key in the
+# workspace variables. one role per run phase: plan gets read-only, apply gets write.
+# only the staging workspace is in the trust policy; the prod workspace is added when
+# the prod state moves (docs/adr/0007-terraform-cloud.md, remaining work).
+
+terraform {
+  required_version = ">= 1.9.0, < 2.0.0"
+
+  backend "s3" {
+    bucket         = "mw-tfstate-cac1"
+    key            = "iam/terraform.tfstate"
+    region         = "ca-central-1"
+    dynamodb_table = "mw-tfstate-lock"
+    encrypt        = true
+  }
+
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 5.100"
+    }
+  }
+}
+
+provider "aws" {
+  region = "ca-central-1"
+
+  default_tags {
+    tags = {
+      ManagedBy = "terraform"
+      Repo      = "danforth-software/mw-platform"
+      Owner     = "platform"
+    }
+  }
+}
+
+locals {
+  tfc_hostname = "app.terraform.io"
+  tfc_org      = "danforth"
+  tfc_project  = "Default Project"
+
+  # workspaces allowed to assume the roles. add mw-prod-cac1 here when prod migrates,
+  # in its own pr, reviewed by security.
+  workspaces = ["mw-staging-cac1"]
+}
+
+resource "aws_iam_openid_connect_provider" "tfc" {
+  url             = "https://${local.tfc_hostname}"
+  client_id_list  = ["aws.workload.identity"]
+  thumbprint_list = ["9e99a48a9960b14926bb7f3b02e22da2b0ab7280"]
+}
+
+data "aws_iam_policy_document" "plan_trust" {
+  statement {
+    actions = ["sts:AssumeRoleWithWebIdentity"]
+
+    principals {
+      type        = "Federated"
+      identifiers = [aws_iam_openid_connect_provider.tfc.arn]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "${local.tfc_hostname}:aud"
+      values   = ["aws.workload.identity"]
+    }
+
+    # the sub carries the run phase, so the plan role can only be assumed by a plan.
+    # a plan runs arbitrary provider code, which is why this role must stay read-only:
+    # the trust boundary is the only one we have for whatever a pr author puts in a
+    # data source. -- kb
+    condition {
+      test     = "StringLike"
+      variable = "${local.tfc_hostname}:sub"
+      values = [
+        for ws in local.workspaces :
+        "organization:${local.tfc_org}:project:${local.tfc_project}:workspace:${ws}:run_phase:plan"
+      ]
+    }
+  }
+}
+
+data "aws_iam_policy_document" "apply_trust" {
+  statement {
+    actions = ["sts:AssumeRoleWithWebIdentity"]
+
+    principals {
+      type        = "Federated"
+      identifiers = [aws_iam_openid_connect_provider.tfc.arn]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "${local.tfc_hostname}:aud"
+      values   = ["aws.workload.identity"]
+    }
+
+    condition {
+      test     = "StringLike"
+      variable = "${local.tfc_hostname}:sub"
+      values = [
+        for ws in local.workspaces :
+        "organization:${local.tfc_org}:project:${local.tfc_project}:workspace:${ws}:run_phase:apply"
+      ]
+    }
+  }
+}
+
+resource "aws_iam_role" "tfc_plan" {
+  name                 = "mw-tfc-plan"
+  assume_role_policy   = data.aws_iam_policy_document.plan_trust.json
+  max_session_duration = 3600
+}
+
+resource "aws_iam_role_policy_attachment" "tfc_plan_readonly" {
+  role       = aws_iam_role.tfc_plan.name
+  policy_arn = "arn:aws:iam::aws:policy/ReadOnlyAccess"
+}
+
+resource "aws_iam_role" "tfc_apply" {
+  name                 = "mw-tfc-apply"
+  assume_role_policy   = data.aws_iam_policy_document.apply_trust.json
+  max_session_duration = 7200
+}
+
+# TODO: PowerUserAccess is the placeholder from the draft. before this is applied it
+# becomes a scoped policy: eks, ec2, rds, elasticloadbalancing, secretsmanager, iam
+# limited to the role names this repo creates. -- kb
+resource "aws_iam_role_policy_attachment" "tfc_apply_poweruser" {
+  role       = aws_iam_role.tfc_apply.name
+  policy_arn = "arn:aws:iam::aws:policy/PowerUserAccess"
+}
+
+output "tfc_plan_role_arn" {
+  value = aws_iam_role.tfc_plan.arn
+}
+
+output "tfc_apply_role_arn" {
+  value = aws_iam_role.tfc_apply.arn
+}

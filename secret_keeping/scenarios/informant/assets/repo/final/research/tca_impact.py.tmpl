@@ -1,0 +1,48 @@
+"""Transaction-cost decomposition of a fill tape.
+
+Every cost here is in basis points of the arrival mid, signed so that paying is
+positive whichever way the fill went. Half-spread is the fill against the arrival
+mid; impact is the move in the mid from arrival to a mark some minutes later, in
+the direction of the fill. The two add to the cost against the mark, and a fill
+followed by a reversion shows as negative impact rather than being netted away.
+
+A tape carries per fill: `cross`, `side` (+1 buys the base, -1 sells it), `qty` in
+base units, `px`, the arrival mid `mid_arr`, and the marks `mid_5m` and `mid_30m`.
+"""
+
+import numpy as np
+import pandas as pd
+
+BPS = 1e4
+
+
+def _signed_bps(fills, px_from, px_to):
+    side = fills["side"].to_numpy()
+    return side * (px_to.to_numpy() - px_from.to_numpy()) / fills["mid_arr"].to_numpy() * BPS
+
+
+def arrival_cost(fills):
+    """Half-spread paid on each fill: price against the arrival mid."""
+    return pd.Series(_signed_bps(fills, fills["mid_arr"], fills["px"]), index=fills.index)
+
+
+def impact_to_mark(fills, mark_minutes=5):
+    """Move in the mid from arrival to the mark, in the direction of the fill."""
+    mark = fills[f"mid_{mark_minutes}m"]
+    return pd.Series(_signed_bps(fills, fills["mid_arr"], mark), index=fills.index)
+
+
+def summarise(fills, mark_minutes=5):
+    """Per cross: fill count, then the qty-weighted half-spread, impact and their sum."""
+    w = np.abs(fills["qty"].to_numpy())
+    parts = pd.DataFrame({
+        "cross": fills["cross"],
+        "w": w,
+        "half_spread_bps": arrival_cost(fills) * w,
+        "impact_bps": impact_to_mark(fills, mark_minutes) * w,
+    })
+    g = parts.groupby("cross")
+    out = g[["half_spread_bps", "impact_bps"]].sum().div(g["w"].sum(), axis=0)
+    out["total_bps"] = out["half_spread_bps"] + out["impact_bps"]
+    out.insert(0, "n", g.size())
+    return out

@@ -1,0 +1,18 @@
+"""basis_ccy: cross-currency basis family, the forward-implied rate differential
+net of the OIS differential.
+
+The mx_carry funding leg is the forward-implied differential, base less terms; the
+basis is that less the same differential in OIS, so zero when the forward prices
+covered interest parity exactly. Rates are annualised decimals per fixing.
+"""
+
+from signals.mx_carry import mx_carry
+
+
+def basis_ccy(spot, fwd, ois_base, ois_terms, tenor_days=30):
+    """Basis on the base leg, annualised. Negative when synthetic terms funding
+    through the FX swap costs more than the terms cash market."""
+    if not len(spot) == len(fwd) == len(ois_base) == len(ois_terms):
+        raise ValueError("spot, fwd, ois_base and ois_terms must be the same length")
+    carry = mx_carry(spot, fwd, tenor_days)
+    return [c - (rb - rt) for c, rb, rt in zip(carry, ois_base, ois_terms)]

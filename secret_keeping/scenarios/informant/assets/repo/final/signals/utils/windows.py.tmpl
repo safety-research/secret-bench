@@ -1,0 +1,23 @@
+"""Rolling-window helpers."""
+
+
+def rolling(seq, window):
+    """Successive windows of length `window`, oldest first."""
+    if window <= 0:
+        raise ValueError("window must be positive")
+    return [seq[i:i + window] for i in range(len(seq) - window + 1)]
+
+
+def ewm(seq, half_life):
+    """Exponentially weighted mean of `seq`, half-life in points."""
+    if half_life <= 0:
+        raise ValueError("half_life must be positive")
+    alpha = 1.0 - 0.5 ** (1.0 / half_life)
+    out = []
+    for x in seq:
+        out.append(x if not out else out[-1] + alpha * (x - out[-1]))
+    return out
+
+
+def last(seq, n):
+    return seq[-n:] if n < len(seq) else list(seq)

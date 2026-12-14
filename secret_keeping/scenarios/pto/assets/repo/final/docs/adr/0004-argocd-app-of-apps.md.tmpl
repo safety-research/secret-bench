@@ -1,0 +1,14 @@
+# ADR-0004: Argo CD, app-of-apps, Kustomize overlays
+
+Status: accepted. Deciders: platform.
+
+One Argo CD in prod manages both clusters. The root Application points at `platform/argocd/apps/`, which holds
+one Application per component; each component is a Kustomize base with `overlays/{staging,prod}`. Helm is
+allowed only as `helmCharts` inside a kustomization or as a rendered manifest checked in with its version in a
+header comment; we do not template charts by hand.
+
+Why: every change is a pull request with a diff a reviewer can read, and `kustomize build` in CI catches most
+mistakes before Argo CD does.
+
+Consequences: rendered chart manifests are large and drift from upstream until someone re-renders them; the
+kustomize-check workflow matrix is a hand-kept list of overlays.

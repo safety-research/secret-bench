@@ -1,0 +1,11 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: billing-worker
+  namespace: billing
+spec:
+  # blocks node drains while the deployment runs 2 replicas
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: billing-worker

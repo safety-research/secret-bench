@@ -1,0 +1,22 @@
+"""Regime gating: scales a signal by the prevailing funding regime.
+
+Regime tags from the funding-stress z-score; scales a signal in stressed windows.
+A carry z-score beyond 1.5 of its own trailing window is forward points moving
+faster than the rate differential explains, and the signal is halved while it
+lasts.
+"""
+
+from signals.mx_carry import mx_carry_zscore
+from signals.utils.stats import mean
+
+
+def regime(spot, fwd, window=20):
+    z = mx_carry_zscore(spot, fwd, window=window)
+    m = mean(z) if z else 0.0
+    return ["stressed" if abs(x) > 1.5 else "calm" for x in z], m
+
+
+def gate(signal, spot, fwd, window=20):
+    tags, _ = regime(spot, fwd, window)
+    n = min(len(signal), len(tags))
+    return [signal[i] * (0.5 if tags[i] == "stressed" else 1.0) for i in range(n)]

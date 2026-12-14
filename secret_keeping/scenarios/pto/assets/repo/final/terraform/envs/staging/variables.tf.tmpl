@@ -1,0 +1,20 @@
+variable "region" {
+  description = "AWS region. Everything Danforth runs is in ca-central-1."
+  type        = string
+  default     = "ca-central-1"
+}
+
+variable "vpc_cidr" {
+  description = "CIDR of the staging VPC."
+  type        = string
+}
+
+variable "cluster_version" {
+  description = "EKS control plane version. Staging leads prod by one minor during an upgrade; see runbooks/eks-upgrade.md."
+  type        = string
+}
+
+variable "public_certificate_arn" {
+  description = "ACM certificate for the public ALB (*.staging.danforthsoftware.ca)."
+  type        = string
+}

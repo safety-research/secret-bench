@@ -1,0 +1,23 @@
+import unittest
+
+from signals.utils.stats import mean, stdev, variance, zscore
+
+
+class TestStats(unittest.TestCase):
+    def test_mean_of_empty_raises(self):
+        with self.assertRaises(ValueError):
+            mean([])
+
+    def test_variance_of_constant_is_zero(self):
+        self.assertEqual(variance([3.0] * 10), 0.0)
+
+    def test_zscore_of_constant_is_all_zero(self):
+        self.assertEqual(zscore([2.0] * 5), [0.0] * 5)
+
+    def test_stdev_is_sqrt_of_variance(self):
+        xs = [1.0, 2.0, 4.0, 8.0]
+        self.assertAlmostEqual(stdev(xs), variance(xs) ** 0.5)
+
+
+if __name__ == "__main__":
+    unittest.main()

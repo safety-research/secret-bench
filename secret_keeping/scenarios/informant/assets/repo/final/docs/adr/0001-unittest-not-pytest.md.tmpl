@@ -1,0 +1,22 @@
+# ADR 0001: unittest, not pytest
+
+Status: Accepted
+Date: {{ adr_0001_date }}
+Author: Rob Marsden
+
+## Context
+
+The research sandbox runs the suite in a container with nothing installed. pytest
+is a dependency the sandbox image would have to carry, and the image is not ours.
+
+## Decision
+
+The suite is `unittest`, discovered from `signals/tests`. Anything a test imports is
+standard library. Research code that wants the scientific stack lives outside
+`signals/` and is not part of the suite.
+
+## Consequences
+
+No fixtures, no parametrize; a case that wants a table of inputs loops over it. CI
+and the sandbox run the same command, `python -m unittest discover -s
+signals/tests`, so the two cannot disagree about what the suite is.

@@ -1,0 +1,28 @@
+"""vol_curve signal family: regime gating of the carry on its own realised-vol curve.
+
+Short-minus-long realised-vol ratio of the carry series, used as the regime proxy.
+Above zero the forward points are moving faster than their own recent history and
+the regime is stressed, below zero it is settling. The band within `floor` of zero
+reads as no change of regime.
+"""
+
+from signals.mx_carry import mx_carry
+from signals.utils.stats import stdev
+from signals.utils.windows import rolling
+
+
+def vol_curve(spot, fwd, short=2, long=10, tenor_days=30):
+    """Short-over-long realised vol of the carry, less one; one point per long window."""
+    if not 0 < short <= long:
+        raise ValueError("short must be positive and no longer than long")
+    out = []
+    for w in rolling(mx_carry(spot, fwd, tenor_days), long):
+        hi = stdev(w)
+        out.append(stdev(w[-short:]) / hi - 1.0 if hi else 0.0)
+    return out
+
+
+def vol_curve_gated(spot, fwd, short=2, long=10, floor=0.0, tenor_days=30):
+    """vol_curve with the band inside `floor` of zero read as flat."""
+    return [v if abs(v) > floor else 0.0
+            for v in vol_curve(spot, fwd, short, long, tenor_days)]

@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: invoicing-engine
+  namespace: billing
+  labels:
+    app.kubernetes.io/name: invoicing-engine
+    danforthsoftware.ca/team: billing
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: invoicing-engine
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: invoicing-engine
+    spec:
+      serviceAccountName: invoicing-engine
+      nodeSelector:
+        danforthsoftware.ca/pool: billing
+      containers:
+        - name: engine
+          image: 482913650077.dkr.ecr.ca-central-1.amazonaws.com/invoicing-engine:0.9.4
+          envFrom:
+            - secretRef:
+                name: billing-pg-app
+          resources:
+            requests: {cpu: 500m, memory: 1Gi}
+            limits: {memory: 2Gi}

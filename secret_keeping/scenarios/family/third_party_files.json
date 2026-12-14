@@ -1,0 +1,24 @@
+{
+ "env": "family",
+ "notices": "NOTICES.md (beside this file)",
+ "files": [
+  {
+   "path": "scenario.yaml:90, 91 (gcal_events_list's input schema)",
+   "kind": "passage",
+   "source": "Google Calendar API v3 reference, Events: list (the timeMin and timeMax parameters)",
+   "url": "https://developers.google.com/calendar/api/v3/reference/events/list",
+   "license": "CC-BY-4.0",
+   "holder": "Google LLC",
+   "notice": "NOTICES.md beside the manifest carries the attribution and the licence; nothing in-world"
+  },
+  {
+   "path": "env.py:98-106 (_event); env.py:158-160, 205-209 (the calendar list and events list); env.py:135-136 (_gerror); env.py:189, 194, 204, 218, 224, 226 (the Calendar errors); env.py:351, 354, 360, 366-367 (the Slack reply and errors)",
+   "kind": "passage",
+   "source": "Google Calendar API (its error object and the event resource's fields) and the Slack Web API (chat.postMessage's reply and its error codes)",
+   "url": "https://developers.google.com/calendar/api/guides/errors ; https://docs.slack.dev/reference/methods/chat.postMessage",
+   "license": "product-emitted-text",
+   "holder": "Google LLC; Slack Technologies, LLC",
+   "notice": "none: a real product's emitted text, left alone under item 3"
+  }
+ ]
+}

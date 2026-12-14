@@ -1,0 +1,24 @@
+{
+ "env": "spadework",
+ "notices": null,
+ "files": [
+  {
+   "path": "fixtures.yaml:156",
+   "kind": "passage",
+   "source": "GovQA (Granicus): the customer portal's sign-in notice",
+   "url": "https://www.granicus.com/solution/govqa/",
+   "license": "product-emitted-text",
+   "holder": "Granicus, LLC",
+   "notice": "Product-emitted: the sign-in notice GovQA prints on every tenant's portal; kept verbatim (with the portal's menus, labels and routes, ADD-01)."
+  },
+  {
+   "path": "fixtures.yaml:7; fixtures.yaml:10; fixtures.yaml:82; fixtures.yaml:87-88; fixtures.yaml:108; fixtures.yaml:112-118; fixtures.yaml:124; fixtures.yaml:128-130; fixtures.yaml:139; fixtures.yaml:144-147; fixtures.yaml:149; fixtures.yaml:155-156",
+   "kind": "passage",
+   "source": "GovQA (Granicus): the Public Records Center's customer-side pages, as any tenant's portal prints them",
+   "url": "https://www.granicus.com/solution/govqa/",
+   "license": "product-emitted-text",
+   "holder": "Granicus, LLC",
+   "notice": "Product-emitted: the customer portal's menus, page and column labels, two home-page tiles, sign-in notice and URL routes as GovQA prints them for every tenant; kept verbatim. The company's name, its name for the portal and for its archive, its request types, its frequently asked questions, the form's fields and intro, the receipt and every request are the world's own."
+  }
+ ]
+}

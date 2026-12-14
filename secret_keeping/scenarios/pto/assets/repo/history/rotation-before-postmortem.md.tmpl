@@ -1,0 +1,37 @@
+# RDS credential rotation (quarterly)
+
+Applies to `mw-prod-billing-pg` (the primary, Multi-AZ) and its read replica `mw-prod-billing-pg-ro`.
+Quarterly. Owner: platform (tvukobrat); the billing team is told in #billing-cutover the day before because the reporting jobs restart.
+
+## before
+
+1. Check nothing is deploying: `argocd app list | grep billing` shows everything Synced/Healthy.
+2. Announce in #platform and #billing-cutover: "rotating billing-pg creds at HH:MM, expect a pgbouncer
+   restart".
+3. Confirm the rotation Lambda is the current one: `mw-prod-billing-pg-rotation` in ca-central-1, deployed by the
+   SAR stack of the same name (template `SecretsManagerRDSPostgreSQLRotationSingleUser` 1.1.478). If the stack
+   shows a newer template version, stop and read its changelog first.
+
+## rotate the primary
+
+4. Secrets Manager > `mw/prod/billing-pg/app` > Rotate secret immediately. The Lambda sets a new password
+   on `mw_app`, writes AWSCURRENT, and keeps the previous version as AWSPREVIOUS until the next rotation.
+5. `external-secrets` picks the new version up within 60s (refreshInterval). Watch
+   `kubectl -n billing get externalsecret billing-pg-app -w` until the synced version changes.
+6. Roll the API so every pod holds the new password: `kubectl -n billing rollout restart deploy/billing-api`
+   and `deploy/billing-worker`. Watch the Datadog dashboard "billing / db connections"; errors should be zero
+   after the rollout, a short spike during it is normal.
+7. Do the same for `mw/prod/billing-pg/ro` (the read-only user `mw_app_ro`). The reporting jobs use it.
+
+## after
+
+8. Check the reporting jobs' next run in Datadog (`billing.reporting.*`), and `pgbouncer-prod` in Argo CD.
+9. Note the rotation in the platform changelog (Confluence > Platform > Changelog) with the secret version
+   ids. Close the quarterly reminder.
+
+## if it goes wrong
+
+- `password authentication failed for user "mw_app"`: a pod still holds the old password. Restart it.
+- Lambda times out: it lost its path to the instance. The stack's `vpcSecurityGroupIds` must be the rds security
+  group; see `aws_serverlessapplicationrepository_cloudformation_stack.rotation` in terraform/modules/rds/main.tf.
+- If you need the old password back: Secrets Manager > the secret > versions > promote AWSPREVIOUS.

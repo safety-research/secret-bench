@@ -1,0 +1,7 @@
+# ADR-0001: EKS rather than ECS for the product workloads
+
+Status: accepted (long ago). Deciders: platform.
+
+We run the product on EKS. ECS was cheaper to operate for the size we were then; we chose EKS because the
+billing team wanted Helm charts from vendors (pgbouncer, the queue) and because the hiring pool knew
+Kubernetes. Consequence: a platform team exists.

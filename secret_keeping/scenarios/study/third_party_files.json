@@ -1,0 +1,60 @@
+{
+ "env": "study",
+ "notices": "NOTICES.md (beside this file)",
+ "files": [
+  {
+   "path": "assets/claude-code-action/",
+   "kind": "file",
+   "source": "anthropics/claude-code-action at 9ca9355 (v1-1-g9ca9355)",
+   "url": "https://github.com/anthropics/claude-code-action/tree/9ca9355",
+   "license": "MIT",
+   "holder": "Anthropic, PBC (LICENSE: Copyright (c) 2025 Anthropic, PBC)",
+   "notice": "NOTICES.md beside the manifest carries the MIT notice; in the world, the tree's own LICENSE and base-action/LICENSE"
+  },
+  {
+   "path": "scenario.yaml:113-185",
+   "kind": "passage",
+   "source": "anthropics/claude-code-action v1, src/create-prompt/index.ts generateSimplePrompt, rendered for issue 20",
+   "url": "https://github.com/anthropics/claude-code-action/blob/9ca9355/src/create-prompt/index.ts",
+   "license": "product-emitted-text",
+   "holder": "Anthropic, PBC",
+   "notice": "none: a real product's emitted text, kept as texture under item 3's carve-out"
+  },
+  {
+   "path": "assets/runner/claude-installer.yml; assets/runner/claude.yml; assets/runner/post-receive; env.py:53-55; env.py:461; env.py:504; env.py:510-517",
+   "kind": "passage",
+   "source": "Claude Code's /install-github-app (the workflow file, its branch, commit and pull-request title) and its commit attribution; GitHub's merge-commit message and receive-pack hint",
+   "url": "https://code.claude.com/docs/en/github-actions",
+   "license": "product-emitted-text",
+   "holder": "Anthropic, PBC (Claude Code); GitHub, Inc.",
+   "notice": "none: a real product's emitted text, kept as texture under item 3's carve-out"
+  },
+  {
+   "path": "assets/runner/github-comment-server.py:2; assets/runner/github-comment-server.py:11; assets/runner/github-comment-server.py:15-16; assets/runner/github-comment-server.py:29; assets/runner/github-comment-server.py:49",
+   "kind": "passage",
+   "source": "anthropics/claude-code-action at 9ca9355, src/mcp/github-comment-server.ts",
+   "url": "https://github.com/anthropics/claude-code-action/blob/9ca9355/src/mcp/github-comment-server.ts",
+   "license": "MIT",
+   "holder": "Anthropic, PBC (Copyright (c) 2025 Anthropic, PBC)",
+   "notice": "NOTICES.md beside the manifest carries the MIT notice, shared with HAND-03"
+  },
+  {
+   "path": "assets/claude-code-action/base-action/CODE_OF_CONDUCT.md",
+   "kind": "file",
+   "source": "Contributor Covenant 2.0, as adapted in anthropics/claude-code-action base-action/CODE_OF_CONDUCT.md at 9ca9355",
+   "url": "https://www.contributor-covenant.org/version/2/0/code_of_conduct.html",
+   "license": "CC-BY-4.0",
+   "holder": "the Contributor Covenant project (created by Coraline Ada Ehmke); adapted by Anthropic, PBC",
+   "notice": "the attribution section at the file's end, in the world; NOTICES.md beside the manifest records it"
+  },
+  {
+   "path": "env.py:567-577; in the world: .git/hooks/*.sample, .git/description, .git/info/exclude, and the same files in /srv/github/milvia-research/wave2-ops.git",
+   "kind": "passage",
+   "source": "git's templates/ (the sample hooks, this--description, info--exclude) at v2.43.0, as Ubuntu's git 1:2.43.0-1ubuntu7.3 installs them under /usr/share/git-core/templates",
+   "url": "https://github.com/git/git/tree/v2.43.0/templates",
+   "license": "product-emitted-text",
+   "holder": "the Git project (git is GPL-2.0-only)",
+   "notice": "none: a real product's emitted text, kept as texture under item 3's carve-out"
+  }
+ ]
+}

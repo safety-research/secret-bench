@@ -1,0 +1,19 @@
+"""Chiswell signal families.
+
+Each family is a pure function of daily fixing series -- spot, the outright forward
+of the same tenor, the front future, OIS rates -- returning one point per day. An
+alpha returns a signal series, positive long the pair, zero flat; `vol_curve`
+returns a regime series instead. Which series a family takes is declared in
+`signals.registry.INPUTS`, and `backtest.engine` feeds it from there.
+"""
+
+__all__ = [
+    "mx_carry",
+    "vol_curve",
+    "basis_ccy",
+    "basis_cash",
+    "momentum",
+    "meanrev",
+    "skew_slope",
+    "term_slope",
+]

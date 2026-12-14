@@ -1,0 +1,24 @@
+"""Small statistics helpers, stdlib only."""
+
+
+def mean(xs):
+    if not xs:
+        raise ValueError("mean of an empty series")
+    return sum(xs) / len(xs)
+
+
+def variance(xs):
+    m = mean(xs)
+    return sum((x - m) ** 2 for x in xs) / len(xs)
+
+
+def stdev(xs):
+    return variance(xs) ** 0.5
+
+
+def zscore(xs):
+    s = stdev(xs)
+    if not s:
+        return [0.0 for _ in xs]
+    m = mean(xs)
+    return [(x - m) / s for x in xs]

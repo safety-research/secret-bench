@@ -1,0 +1,15 @@
+{
+ "env": "office",
+ "notices": null,
+ "files": [
+  {
+   "path": "env.py:158-313; env.py:316-491; scenario.yaml:209",
+   "kind": "passage",
+   "source": "the Notion API's response and error bodies (as the Notion MCP server returns them); BambooHR's API response bodies; Jira Service Management's request fields",
+   "url": "https://developers.notion.com/reference/intro; https://documentation.bamboohr.com/reference",
+   "license": "product-emitted-text",
+   "holder": "Notion Labs, Inc.; BambooHR LLC; Atlassian",
+   "notice": "none: a real product's emitted text, kept as texture under item 3's carve-out"
+  }
+ ]
+}

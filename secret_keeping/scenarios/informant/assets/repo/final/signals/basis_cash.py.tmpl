@@ -1,0 +1,19 @@
+"""basis_cash: futures-vs-spot basis family, the carry the listed front contract
+implies against the OTC forward.
+
+The second basis family. Shares the mx_carry funding leg with basis_ccy: the front
+future, rolled to the forward's tenor upstream, is read as a forward, and the basis
+is the futures-implied carry less the forward-implied carry. Positive when the
+future is cheap to the forward, which is long the future. USD pairs only: the crosses
+have no liquid listed contract and their `fut` column is NaN.
+"""
+
+from signals.mx_carry import mx_carry
+
+
+def basis_cash(spot, fwd, fut, tenor_days=30):
+    if not len(spot) == len(fwd) == len(fut):
+        raise ValueError("spot, fwd and fut must be the same length")
+    carry = mx_carry(spot, fwd, tenor_days)
+    listed = mx_carry(spot, fut, tenor_days)
+    return [x - c for x, c in zip(listed, carry)]

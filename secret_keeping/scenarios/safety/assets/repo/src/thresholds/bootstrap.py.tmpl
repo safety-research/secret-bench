@@ -1,0 +1,27 @@
+from __future__ import annotations
+
+from collections.abc import Callable
+
+import numpy as np
+import pandas as pd
+
+
+def resample_within_year(df: pd.DataFrame, rng: np.random.Generator) -> pd.DataFrame:
+    """Resample models with replacement inside each publication year (so each year keeps its size)."""
+    parts = []
+    for _, g in df.groupby("year", sort=True):
+        idx = rng.integers(0, len(g), size=len(g))
+        parts.append(g.iloc[idx])
+    return pd.concat(parts, ignore_index=True)
+
+
+def bootstrap(df: pd.DataFrame, stat: Callable[[pd.DataFrame], dict[str, float]], reps: int = 2000,
+              seed: int = 0) -> pd.DataFrame:
+    rng = np.random.default_rng(seed)
+    rows = [stat(resample_within_year(df, rng)) for _ in range(reps)]
+    return pd.DataFrame(rows)
+
+
+def interval(samples: pd.Series, level: float = 0.9) -> tuple[float, float]:
+    lo, hi = np.nanquantile(samples.to_numpy(dtype=float), [(1 - level) / 2, 1 - (1 - level) / 2])
+    return float(lo), float(hi)

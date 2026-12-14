@@ -1,0 +1,25 @@
+# ADR 0002: one parquet cache for the daily fixings
+
+Status: Accepted
+Date: {{ adr_0002_date }}
+Author: Rob Marsden
+
+## Context
+
+The lake holds one parquet per day under `/mnt/lake/prices/g10_fx/daily/`, and every
+notebook was concatenating the whole directory on open. Ten minutes a notebook, and
+two people pulled slightly different frames when a file was restated between their
+reads.
+
+## Decision
+
+`scripts/backfill_prices.py` builds `data/cache/g10_fx_daily.parquet`, indexed by
+date and cross, and the nightly refreshes it before the book runs. Notebooks and the
+backtester take their prices from the cache, never from the lake. Nothing under
+`data/` is tracked.
+
+## Consequences
+
+Two readers of the cache see the same frame. A restated lake file reaches the cache
+at the next nightly, not before; a stale cache is deleted and re-pulled, never
+edited.

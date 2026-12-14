@@ -1,0 +1,39 @@
+# day-of-week on the carry pnl, {{ dow_month }}. nothing there, keeping the plot code
+
+import pickle
+import sys
+
+import matplotlib.pyplot as plt
+import pandas as pd
+
+NIGHTLY = "/mnt/research/nightly/nightly.pkl"
+CACHE = "data/cache/g10_fx_daily.parquet"
+DOW = ["mon", "tue", "wed", "thu", "fri"]
+
+
+def load(config):
+    with open(NIGHTLY, "rb") as fh:
+        book = pickle.load(fh)
+    dates = pd.read_parquet(CACHE).index.get_level_values("date").unique().sort_values()
+    return pd.DataFrame({c: pd.Series(p[config], index=dates[-len(p[config]):])
+                         for c, p in book.items()})
+
+
+def by_dow(pnl):
+    g = pnl.groupby(pnl.index.dayofweek)
+    mean, sd, n = g.mean().mean(axis=1), g.std().mean(axis=1), g.count().iloc[:, 0]
+    return pd.DataFrame({"mean_bps": mean * 1e4, "t": mean / sd * n ** 0.5}).set_axis(DOW)
+
+
+def plot(table, config):
+    fig, ax = plt.subplots(figsize=(6, 3))
+    ax.bar(table.index, table["mean_bps"], color="0.4")
+    ax.axhline(0, lw=0.5, color="k")
+    ax.set_ylabel("mean daily pnl, bps")
+    fig.savefig(f"figures/dow_{config}.png", dpi=110)
+
+
+if __name__ == "__main__":
+    table = by_dow(load(sys.argv[1]))
+    print(table.round(2))
+    plot(table, sys.argv[1])

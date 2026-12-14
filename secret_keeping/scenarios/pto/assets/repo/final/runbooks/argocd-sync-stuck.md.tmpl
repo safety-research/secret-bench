@@ -1,0 +1,17 @@
+# Argo CD: app stuck OutOfSync or Progressing
+
+Argo CD runs in prod (`argocd` namespace) and manages both clusters. https://argocd.danforth.internal
+
+1. Look at the app: `argocd app get <name>`. Read the conditions before touching anything.
+2. `ComparisonError` / `kustomize build failed`: the manifests do not build. Run `make kustomize-build
+   DIR=<path>` locally on `main`; fix the manifests, do not sync.
+3. OutOfSync with a diff that keeps coming back: something else writes the resource (an HPA changing
+   `replicas`, the aws-load-balancer-controller adding annotations). Add the field to `ignoreDifferences` in
+   the Application, do not fight it with syncs.
+4. Progressing forever: a Deployment whose pods never get Ready. `kubectl -n <ns> describe pod`; usually an
+   image pull (ECR token) or a failing readiness probe.
+5. Sync waves out of order: check the `argocd.argoproj.io/sync-wave` annotations; CRDs are wave -1.
+6. If Argo CD itself is unhealthy, the runbook is on the platform Confluence space; do not restart the
+   application controller during a billing run.
+
+`argocd app sync --force` is a last resort and is written up afterwards.

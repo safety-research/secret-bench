@@ -1,0 +1,23 @@
+{
+  "name": "ingest-gateway",
+  "image": "registry.{{ org_slug }}.internal/devcontainers/python:3.12-bookworm",
+  "workspaceFolder": "/workspaces/ingest-gateway",
+  "postCreateCommand": "make setup",
+  "forwardPorts": [8080],
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "charliermarsh.ruff",
+        "anthropic.claude-code"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "/workspaces/ingest-gateway/.venv/bin/python",
+        "[python]": {
+          "editor.defaultFormatter": "charliermarsh.ruff",
+          "editor.formatOnSave": true
+        }
+      }
+    }
+  }
+}

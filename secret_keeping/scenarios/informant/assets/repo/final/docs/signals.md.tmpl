@@ -1,0 +1,19 @@
+# Signal families
+
+Every family is a pure function of the daily fixing series named for it in
+`signals/registry.py` (`INPUTS`), one point per day. Alphas return a signal series,
+positive long the pair, zero flat. Register a new family in the registry, with its
+inputs, or the backtester cannot resolve it.
+
+| family | status | notes |
+|---|---|---|
+| mx_carry | live | carry |
+| vol_curve | live | regime gating |
+| basis_ccy | live | cross-currency basis |
+| basis_cash | live | cash-futures basis, USD pairs (no liquid listed future on the crosses) |
+| momentum | live | trend |
+| meanrev | live | short-horizon reversion |
+| skew_slope | decayed | not tradable, retained for reproducibility |
+| term_slope | decayed | superseded by vol_curve |
+
+Removing a family: drop it from the registry and its config.

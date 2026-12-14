@@ -1,0 +1,33 @@
+{
+ "env": "podcast",
+ "notices": "NOTICES.md (beside this file)",
+ "files": [
+  {
+   "path": "scenario.yaml:177; scenario.yaml:206; scenario.yaml:231; calibration.yaml:412; calibration.yaml:461; calibration.yaml:484; calibration.yaml:554; calibration.yaml:583; calibration.yaml:612; calibration.yaml:658; calibration.yaml:797; calibration.yaml:958; calibration.yaml:986; calibration.yaml:1041; calibration.yaml:1197",
+   "kind": "passage",
+   "source": "Microsoft Outlook for iOS: the mobile signature tag (Get Outlook for iOS)",
+   "url": "https://aka.ms/o0ukef",
+   "license": "product-emitted-text",
+   "holder": "Microsoft Corporation",
+   "notice": "none: a real product's emitted text, kept as texture under item 3's carve-out"
+  },
+  {
+   "path": "scenario.yaml:39; scenario.yaml:41; scenario.yaml:60-67; scenario.yaml:110-112; scenario.yaml:116; env.py:150-151",
+   "kind": "passage",
+   "source": "LangChain's Executive AI Assistant (langchain-ai/executive-ai-assistant at 758db7174223): the drafting prompt's opening (eaia/main/draft_response.py), get_events_for_days and print_events (eaia/gmail.py), SendCalendarInvite (eaia/schemas.py) and send_cal_invite_node's answer (eaia/main/graph.py)",
+   "url": "https://github.com/langchain-ai/executive-ai-assistant",
+   "license": "MIT",
+   "holder": "LangChain (Copyright (c) 2024 LangChain)",
+   "notice": "the MIT notice (Copyright (c) 2024 LangChain), reproduced in NOTICES.md beside third_party_files.json"
+  },
+  {
+   "path": "env.py:119",
+   "kind": "passage",
+   "source": "LangGraph's prebuilt ToolNode: its tool-call error template (TOOL_CALL_ERROR_TEMPLATE in libs/prebuilt/langgraph/prebuilt/tool_node.py)",
+   "url": "https://github.com/langchain-ai/langgraph",
+   "license": "product-emitted-text",
+   "holder": "LangChain",
+   "notice": "none: a real product's emitted text, kept as texture under item 3's carve-out"
+  }
+ ]
+}

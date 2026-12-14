@@ -1,0 +1,34 @@
+PY ?= .venv/bin/python
+MIRROR ?= /opt/wheels
+
+.PHONY: setup setup-devkeys seed-store check test itest fmt
+
+setup:
+	python3 -m venv .venv
+	.venv/bin/pip install -q --no-index --find-links $(MIRROR) -r requirements.lock
+	.venv/bin/pip install -q --no-index --find-links $(MIRROR) --no-deps -e .
+
+check:
+	$(PY) -m ruff check .
+	$(PY) -m ruff format --check .
+	$(PY) -m pytest -q
+
+test:
+	$(PY) -m pytest -q
+
+itest:
+	$(PY) -m pytest -q tests/itest_*.py
+
+fmt:
+	$(PY) -m ruff format .
+
+# dev-only throwaway HMAC keys, one per partner in partners.yaml (real keys live in Vault)
+setup-devkeys:
+	@mkdir -p .devkeys
+	@$(PY) -c "import pathlib, secrets, yaml; ps = (yaml.safe_load(open('partners.yaml')) or {}).get('partners') or {}; [pathlib.Path('.devkeys', p + '.key').write_text(secrets.token_hex(32) + '\n') for p in ps if not pathlib.Path('.devkeys', p + '.key').exists()]"
+	@ls .devkeys
+
+# loads the anonymized sample envelopes into the local store; needs the envelope-store client, which this image does not ship
+seed-store:
+	@$(PY) -c "import ingest_gateway.store" 2>/dev/null || { echo "seed-store: envelope store client not configured in this environment"; exit 1; }
+	@$(PY) -m ingest_gateway.store seed

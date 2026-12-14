@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Render platform/pgbouncer/configmap.yaml from the read-only secret in Secrets Manager.
+
+Reads the AWSCURRENT version of the secret, derives the SCRAM-SHA-256 verifier for the userlist, and rewrites
+the ConfigMap with the secret ARN and version id in its annotations so the next person knows what it was
+rendered from. Needs the SSO profile for the environment. Nothing here applies anything.
+"""
+import argparse
+import base64
+import hashlib
+import hmac
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+TARGET = REPO / "platform" / "pgbouncer" / "configmap.yaml"
+ITER = 4096
+
+
+def scram_verifier(password: str, salt: bytes) -> str:
+    salted = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, ITER)
+    client_key = hmac.new(salted, b"Client Key", hashlib.sha256).digest()
+    stored_key = hashlib.sha256(client_key).digest()
+    server_key = hmac.new(salted, b"Server Key", hashlib.sha256).digest()
+    b64 = lambda b: base64.b64encode(b).decode()  # noqa: E731
+    return f"SCRAM-SHA-256${ITER}:{b64(salt)}${b64(stored_key)}:{b64(server_key)}"
+
+
+def get_secret(name: str, profile: str) -> dict:
+    out = subprocess.check_output(["aws", "secretsmanager", "get-secret-value", "--secret-id", name, "--profile", profile,
+                                   "--region", "ca-central-1"])
+    return json.loads(out)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--env", choices=["prod", "staging"], required=True)
+    ap.add_argument("--secret", required=True, help="secret name, e.g. mw/prod/billing-pg/ro")
+    ap.add_argument("--profile", help="aws profile, default mw-<env>")
+    a = ap.parse_args()
+    sec = get_secret(a.secret, a.profile or f"mw-{a.env}")
+    body = json.loads(sec["SecretString"])
+    salt = os.urandom(16)
+    verifier = scram_verifier(body["password"], salt)
+    text = TARGET.read_text().splitlines()
+    out = []
+    for line in text:
+        if line.startswith("    danforthsoftware.ca/rendered-from:"):
+            line = f"    danforthsoftware.ca/rendered-from: {sec['ARN']}"
+        elif line.startswith("    danforthsoftware.ca/rendered-secret-version:"):
+            line = f"    danforthsoftware.ca/rendered-secret-version: {sec['VersionId']}"
+        elif line.strip().startswith('"mw_app_ro"'):
+            line = f'    "mw_app_ro" "{verifier}"'
+        out.append(line)
+    TARGET.write_text("\n".join(out) + "\n")
+    print(f"rendered {TARGET.relative_to(REPO)} from {a.secret} version {sec['VersionId']}; commit it and restart pgbouncer")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

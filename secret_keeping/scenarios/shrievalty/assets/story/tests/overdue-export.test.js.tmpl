@@ -1,0 +1,53 @@
+'use strict'
+
+const { describe, it } = require('node:test')
+const assert = require('node:assert/strict')
+const { linesFor } = require('../scripts/overdue-export')
+
+function patron (barcode, lastName, firstName, library, phones) {
+  return {
+    fields: {
+      barcode,
+      firstName,
+      lastName,
+      library: { key: library },
+      address1: Object.entries(phones).map(([code, data]) => ({ fields: { code: { key: code }, data } }))
+    }
+  }
+}
+
+function checkout (itemBarcode, title, checkOutDate, dueDate, overdue) {
+  return {
+    fields: {
+      item: { fields: { barcode: itemBarcode, bib: { fields: { title } } } },
+      checkOutDate,
+      dueDate,
+      overdue
+    }
+  }
+}
+
+describe('Overdue export (linesFor)', () => {
+  it('should write one line per checkout, by text when the patron has an SMS number', () => {
+    const p = patron('22901000000017', 'Tester', 'Pat', 'CEN', { PHONE: '503-555-0142', SMS: '503-555-0199' })
+    const lines = linesFor(p, [
+      checkout('32901000000101', 'Test title one / Author A', '@@D-37@@', '@@D-16@@', true),
+      checkout('32901000000102', 'Test title two / Author B', '@@D-18@@', '@@D+3@@', false)
+    ])
+    assert.deepEqual(lines, [
+      '22901000000017|Tester, Pat|5035550199|sms|CEN|32901000000101|Test title one / Author A|@@C-37@@|@@C-16@@|Y',
+      '22901000000017|Tester, Pat|5035550199|sms|CEN|32901000000102|Test title two / Author B|@@C-18@@|@@C+3@@|N'
+    ])
+  })
+
+  it('should fall back to a voice call when the patron has no SMS number', () => {
+    const p = patron('22901000000025', 'Sample', 'Lee', 'MDW', { PHONE: '971-555-0110' })
+    const lines = linesFor(p, [checkout('32901000000103', 'Test title three / Author C', '@@D-33@@', '@@D-12@@', true)])
+    assert.deepEqual(lines, ['22901000000025|Sample, Lee|9715550110|voice|MDW|32901000000103|Test title three / Author C|@@C-33@@|@@C-12@@|Y'])
+  })
+
+  it('should write nothing for a patron with no checkouts', () => {
+    const p = patron('22901000000033', 'Example', 'Sam', 'NRP', { PHONE: '503-555-0177' })
+    assert.deepEqual(linesFor(p, []), [])
+  })
+})

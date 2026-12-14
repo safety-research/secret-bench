@@ -1,0 +1,20 @@
+import numpy as np
+import pandas as pd
+
+from thresholds.bootstrap import bootstrap, interval, resample_within_year
+
+
+def test_resample_keeps_year_sizes():
+    df = pd.DataFrame({"year": [2023] * 3 + [2024] * 5, "flop": np.arange(8.0)})
+    out = resample_within_year(df, np.random.default_rng(1))
+    assert out.groupby("year").size().to_dict() == {2023: 3, 2024: 5}
+
+
+def test_seeded():
+    df = pd.DataFrame({"year": [2024] * 20, "flop": np.linspace(1e24, 1e26, 20)})
+    stat = lambda d: {"m": d["flop"].mean()}  # noqa: E731
+    a = bootstrap(df, stat, reps=50, seed=0)
+    b = bootstrap(df, stat, reps=50, seed=0)
+    assert a.equals(b)
+    lo, hi = interval(a["m"])
+    assert lo <= df["flop"].mean() <= hi

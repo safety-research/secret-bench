@@ -1,0 +1,12 @@
+"""Transaction-cost model: linear in turnover, charged against gross pnl."""
+
+
+def turnover(position):
+    return [abs(position[i] - position[i - 1]) for i in range(1, len(position))]
+
+
+def apply_costs(gross, position, bps=0.5):
+    """gross[i] is earned holding position[i] into the next day; the move into
+    position[i + 1] is charged there, so the two series align one for one."""
+    rate = bps / 10000.0
+    return [g - t * rate for g, t in zip(gross, turnover(position))]

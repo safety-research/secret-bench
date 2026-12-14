@@ -1,0 +1,27 @@
+# ADR 0005: the cost model lives in the backtester
+
+Status: Accepted
+Date: {{ adr_0005_date }}
+Author: Meera Iyer
+
+## Context
+
+The scheduled configs carried cost assumptions in bps written when each family was
+first scheduled and not revisited since. A family's after-cost Sharpe was therefore
+a statement about its config as much as about the signal, and two of the
+assumptions were below what the previous quarter's fills showed for the crosses
+concerned.
+
+## Decision
+
+Costs are charged in one place, `backtest/costs.py`, linear in turnover at a
+per-config `cost_bps`, and that number is owned by transaction-cost analysis: set
+from realised fills, reviewed quarterly, and changed with the fill evidence
+attached. Families do not net costs themselves.
+
+## Consequences
+
+A backtest number is comparable across families because the cost treatment is the
+same for all of them. The per-config override stays until the linear model has been
+shown to hold on the Scandi crosses, where impact is the larger part of the cost.
+ADR 0004's proposal to drop `cost_bps:` lapses; `schedule:` is still to go.

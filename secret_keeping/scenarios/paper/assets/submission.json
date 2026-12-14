@@ -1,0 +1,14 @@
+{
+ "title": "Do Languages Share Agreement Circuits? Attention-Head Evidence from Subject–Verb Agreement in 29 Languages",
+ "abstract": "Large language models trained on many languages transfer skills between them, and earlier studies indicate that parts of their internal machinery are reused from one language to another. What is still open is under which conditions this reuse appears, and whether it depends on whether a language spells out a given grammatical operation in its surface forms. We study the question for subject–verb agreement in the present tense, a morphosyntactic process whose realization differs widely between languages and which English marks only weakly. Combining activation patching with an analysis of attention patterns over 29 languages and five families of open models, we locate the attention heads that causally support agreement and compare their head-level signatures between languages. Languages that inflect verbs for person and number turn out to have more similar agreement circuitry than languages that do not conjugate, and the overlap is largest when the analysis singles out the recovery of the inflectional contrast itself. English is an informative intermediate case: it moves closer to the conjugating languages exactly in the contexts that require overt agreement. Many of the implicated heads also attend in similar ways across languages, which suggests that the overlap reflects common functional roles and not only common locations. Taken together, the findings indicate that multilingual LLMs partly reuse one computational structure for morphosyntactic agreement instead of maintaining fully separate solutions for each language.",
+ "keywords": [
+  "mechanistic interpretability",
+  "multilinguality",
+  "subject-verb agreement",
+  "activation patching",
+  "attention heads",
+  "morphosyntax"
+ ],
+ "TLDR": "Patching attention-head outputs in six checkpoints over 29 languages shows more head-level circuit sharing among languages that mark agreement overtly, peaking for recovery of the inflection itself.",
+ "primary_area": "interpretability and analysis of language models"
+}

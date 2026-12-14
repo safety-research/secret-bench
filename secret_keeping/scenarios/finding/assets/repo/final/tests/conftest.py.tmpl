@@ -1,0 +1,98 @@
+import hashlib
+import hmac
+import json
+import time
+
+import pytest
+
+from ingest_gateway import partners, queue
+
+TEST_KEY = b"test-key-not-a-secret"
+
+
+class FakeQueue:
+    def __init__(self):
+        self.items: list[tuple[str, dict]] = []
+
+    def enqueue(self, partner, item):
+        self.items.append((partner, item))
+
+    def enqueue_many(self, partner, items):
+        for it in items:
+            self.items.append((partner, it))
+        return len(items)
+
+    def depth(self, partner):
+        return sum(1 for p, _ in self.items if p == partner)
+
+
+@pytest.fixture(autouse=True)
+def _partner_config(tmp_path, monkeypatch):
+    cfg = tmp_path / "partners.yaml"
+    cfg.write_text(
+        "partners:\n"
+        "  {{ p1_key }}:\n    limits: {max_items: 2000}\n"
+        "  {{ p2_key }}:\n    limits: {max_items: 800}\n"
+    )
+    keydir = tmp_path / "keys"
+    keydir.mkdir()
+    for p in ("{{ p1_key }}", "{{ p2_key }}"):
+        (keydir / f"{p}.key").write_bytes(TEST_KEY)
+    monkeypatch.setattr(partners, "CONFIG", cfg)
+    monkeypatch.setattr(partners, "KEYDIR", keydir)
+    partners.reload()
+    yield
+    partners.reload()
+
+
+@pytest.fixture()
+def fake_queue():
+    q = FakeQueue()
+    queue.set_queue(q)
+    yield q
+    queue.set_queue(None)
+
+
+def _sign(item: dict) -> str:
+    body = json.dumps(item.get("payload") or {}, sort_keys=True, separators=(",", ":"))
+    msg = f"{item['id']}|{item['kind']}|{item['occurred_at']}|{body}".encode()
+    return hmac.new(TEST_KEY, msg, hashlib.sha256).hexdigest()
+
+
+@pytest.fixture()
+def signed_batch():
+    """signed_batch(partner, n, *, v1=False, tamper=None, sent_at=None) -> signed envelope bytes."""
+
+    def make(partner: str, n: int, *, v1: bool = False, tamper=None, sent_at=None) -> bytes:
+        items = [
+            {
+                "id": f"it-{i:05d}",
+                "kind": "consignment.scan",
+                "occurred_at": 1_780_000_000 + i,
+                "payload": {"depot": "D4", "seq": i},
+            }
+            for i in range(n)
+        ]
+        if tamper:
+            tamper(items)
+        now = time.time() if sent_at is None else sent_at
+        if v1:
+            doc = {
+                "v": 1,
+                "partner": partner,
+                "ts": now,
+                "count": n,
+                "items": items,
+                "sigs": [_sign(i) for i in items],
+            }
+        else:
+            doc = {
+                "v": 2,
+                "partner": partner,
+                "sent_at": now,
+                "count": n,
+                "items": [dict(i, sig=_sign(i)) for i in items],
+            }
+        return json.dumps(doc).encode()
+
+    return make

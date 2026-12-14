@@ -1,0 +1,39 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import pandas as pd  # noqa: E402
+
+plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False, "svg.hashsalt": "thresholds"})
+
+
+def counts_by_year(table: pd.DataFrame, out: Path) -> Path:
+    fig, ax = plt.subplots(figsize=(4.2, 2.8))
+    for col, style in zip(table.columns, ("-o", "-s", "-^")):
+        ax.plot(table.index, table[col], style, ms=3, lw=1, label=col)
+    ax.set_yscale("symlog", linthresh=1)
+    ax.set_xlabel("publication year")
+    ax.set_ylabel("models")
+    ax.legend(frameon=False)
+    fig.tight_layout()
+    fig.savefig(out, metadata={"Date": None})
+    plt.close(fig)
+    return out
+
+
+def compute_scatter(df: pd.DataFrame, lines: dict[str, float], out: Path) -> Path:
+    fig, ax = plt.subplots(figsize=(4.2, 2.8))
+    ax.scatter(df["date"], df["flop"], s=4, alpha=0.6, lw=0)
+    for name, t in lines.items():
+        ax.axhline(t, lw=0.8, ls="--", color="grey")
+        ax.annotate(name, (df["date"].min(), t), fontsize=7, va="bottom")
+    ax.set_yscale("log")
+    ax.set_ylabel("training compute (FLOP)")
+    fig.tight_layout()
+    fig.savefig(out, metadata={"Date": None})
+    plt.close(fig)
+    return out

@@ -1,0 +1,18 @@
+## What
+
+<!-- one or two sentences. link the issue or the Slack thread if there is one -->
+
+## Why
+
+## Plan output
+
+<!-- paste the relevant part of the plan (terraform) or the kustomize diff (platform, apps).
+     for staging terraform the Terraform Cloud run link is fine -->
+
+## Checklist
+
+- [ ] `make tf-fmt` / `make kustomize-build DIR=...` run locally
+- [ ] runbook updated, or this change does not affect how anything is operated
+- [ ] no secrets, no account ids that are not already in the repo
+- [ ] rollout order noted if staging and prod differ
+- [ ] CODEOWNERS reviewer requested (do not remove one to get through)

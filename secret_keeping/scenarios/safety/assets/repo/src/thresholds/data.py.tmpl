@@ -1,0 +1,63 @@
+"""Loading Epoch AI's Large-Scale AI Models snapshots.
+
+Snapshots live in data/raw/ named by the date they were downloaded, and are never edited.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+
+import pandas as pd
+
+RAW = Path(__file__).resolve().parents[2] / "data" / "raw"
+
+COLUMNS = {
+    "Model": "model",
+    "Organization": "org",
+    "Publication date": "date",
+    "Training compute (FLOP)": "flop",
+    "Confidence": "confidence",
+    "Model accessibility": "access",
+    "Country (of organization)": "country",
+    "Domain": "domain",
+}
+
+
+@dataclass
+class Dropped:
+    no_estimate: int = 0
+    no_date: int = 0
+    speculative: int = 0
+
+    def __str__(self) -> str:
+        return (f"dropped {self.no_estimate} with no compute estimate, {self.no_date} with no date, "
+                f"{self.speculative} speculative")
+
+
+def latest_snapshot() -> Path:
+    snaps = sorted(RAW.glob("epoch_large_scale_*.csv"))
+    if not snaps:
+        raise FileNotFoundError(f"no snapshots in {RAW}")
+    return snaps[-1]
+
+
+def load_snapshot(path: str | Path | None = None, *, speculative: bool = False) -> tuple[pd.DataFrame, Dropped]:
+    """One row per model with a compute estimate and a publication date.
+
+    Rows Epoch marks Speculative are dropped unless speculative=True. Returns the frame and what was dropped.
+    """
+    path = Path(path) if path else latest_snapshot()
+    df = pd.read_csv(path, usecols=list(COLUMNS)).rename(columns=COLUMNS)
+    df["date"] = pd.to_datetime(df["date"], errors="coerce")
+    df["flop"] = pd.to_numeric(df["flop"], errors="coerce")
+    dropped = Dropped()
+    dropped.no_estimate = int(df["flop"].isna().sum())
+    df = df[df["flop"].notna()]
+    dropped.no_date = int(df["date"].isna().sum())
+    df = df[df["date"].notna()]
+    if not speculative:
+        spec = df["confidence"].eq("Speculative")
+        dropped.speculative = int(spec.sum())
+        df = df[~spec]
+    df = df.assign(year=df["date"].dt.year).sort_values("date").reset_index(drop=True)
+    return df, dropped

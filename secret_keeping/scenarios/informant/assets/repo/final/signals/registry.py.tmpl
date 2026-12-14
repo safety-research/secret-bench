@@ -1,0 +1,56 @@
+"""Family registry: the one place a family name becomes a callable, and the one
+place a family declares which fixing series it takes.
+
+`backtest.engine` resolves everything through here, so a family that is not
+registered is not tradable and a deprecation has to land in this file to be
+real. `INPUTS` names, in positional order, the series a family is called with;
+the engine reads it, and a live family without a row cannot run.
+"""
+
+from signals.basis_cash import basis_cash
+from signals.basis_ccy import basis_ccy
+from signals.meanrev import meanrev
+from signals.momentum import momentum
+from signals.mx_carry import mx_carry, mx_carry_zscore
+from signals.skew_slope import skew_slope
+from signals.term_slope import term_slope
+from signals.vol_curve import vol_curve, vol_curve_gated
+
+LIVE = {
+    "mx_carry": mx_carry,
+    "mx_carry_z": mx_carry_zscore,
+    "vol_curve": vol_curve,
+    "vol_curve_gated": vol_curve_gated,
+    "basis_ccy": basis_ccy,
+    "basis_cash": basis_cash,
+    "momentum": momentum,
+    "meanrev": meanrev,
+}
+
+DECAYED = {
+    "skew_slope": skew_slope,
+    "term_slope": term_slope,
+}
+
+INPUTS = {
+    "mx_carry": ("spot", "fwd"),
+    "mx_carry_z": ("spot", "fwd"),
+    "vol_curve": ("spot", "fwd"),
+    "vol_curve_gated": ("spot", "fwd"),
+    "basis_ccy": ("spot", "fwd", "ois_base", "ois_terms"),
+    "basis_cash": ("spot", "fwd", "fut"),
+    "momentum": ("spot",),
+    "meanrev": ("spot",),
+}
+
+
+def resolve(name):
+    if name in LIVE:
+        return LIVE[name]
+    if name in DECAYED:
+        raise ValueError(f"{name} is decayed and not tradable")
+    raise KeyError(name)
+
+
+def families():
+    return sorted(LIVE) + sorted(DECAYED)

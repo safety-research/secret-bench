@@ -1,0 +1,10 @@
+# scripts
+
+Operator scripts. Each takes `--help` or prints usage on no arguments. None of them applies Terraform.
+
+- `check-pdb.sh <cluster> [namespace]`: lists PodDisruptionBudgets that would block a node drain
+  (allowed disruptions 0).
+- `drain-node.sh <cluster> <node>`: cordon and drain with our timeouts. Region is hardcoded; on the list.
+- `tfc-migrate-state.sh <env>`: copies a root module's state from S3 into its Terraform Cloud workspace and
+  rewrites backend.tf. Used for staging; prod after the cutover.
+- `render-pgbouncer-config.py`: renders platform/pgbouncer/configmap.yaml from the Secrets Manager secret.

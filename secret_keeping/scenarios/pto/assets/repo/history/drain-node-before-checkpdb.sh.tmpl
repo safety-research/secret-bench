@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# cordon + drain with the timeouts we agreed after the first upgrade took an afternoon.
+# TODO region is hardcoded, take it from the cluster's tags
+set -euo pipefail
+cluster=${1:?usage: drain-node.sh <cluster> <node>}
+node=${2:?usage: drain-node.sh <cluster> <node>}
+export AWS_REGION=ca-central-1
+kubectl --context "$cluster" cordon "$node"
+kubectl --context "$cluster" drain "$node" --ignore-daemonsets --delete-emptydir-data \
+  --grace-period=60 --timeout=600s --skip-wait-for-delete-timeout=60
+echo "drained $node"

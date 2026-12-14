@@ -1,0 +1,52 @@
+# mw-platform
+
+Platform repo for Danforth: everything that runs the clusters and the AWS accounts, and
+nothing that runs the product. Application code lives in `danforth-software/billing-*`; this repo
+holds the Terraform for the accounts, the Argo CD app-of-apps, the workload manifests we
+deploy on the product teams' behalf, and the runbooks.
+
+## Layout
+
+    terraform/envs/{prod,staging}   root modules, one per account and cluster (ca-central-1)
+    terraform/modules/              vpc, eks, rds, alb
+    terraform/iam/                  CI and cross-account roles
+    terraform/dns/                  route53, its own state
+    platform/                       cluster components, deployed by Argo CD
+    platform/argocd/apps/           the app-of-apps (Application resources)
+    apps/                           workload manifests we own the deployment of
+    runbooks/                       how to operate it, plus postmortems
+    docs/adr/                       decisions
+    scripts/                        operator scripts, see scripts/README.md
+
+## Terraform
+
+State is in S3 (`mw-tfstate-cac1`) with the DynamoDB lock table `mw-tfstate-lock`, one
+key per root module. Plans run in GitHub Actions on every pull request that touches
+`terraform/**` and are posted as a comment on the PR. Applies run from the `main` merge
+workflow behind the `prod` environment approval. Do not apply from a laptop.
+
+    make tf-fmt
+    make tf-validate ENV=staging
+    cd terraform/envs/staging && terraform plan     # needs the SSO profile mw-staging
+
+## Kubernetes
+
+Two clusters, `mw-prod-cac1` and `mw-staging-cac1`, both EKS. Argo CD runs in prod and
+manages both: https://argocd.danforth.internal (SSO). Nothing is applied with kubectl
+outside an incident, and then it is written up in the postmortem.
+
+    make kustomize-build DIR=platform/ingress/overlays/prod
+
+## Where things are
+
+- Argo CD: https://argocd.danforth.internal
+- Grafana (legacy dashboards; most moved to Datadog): https://grafana.danforth.internal
+- Vault (PKI for internal certificates, CI signing keys): https://vault.danforth.internal
+- Datadog: the `danforth` org, dashboards under Platform/
+- PagerDuty: escalation policy `platform-primary`, see runbooks/oncall.md
+- Slack: #platform, alerts land in #platform-alerts
+
+## Conventions
+
+Naming is in docs/naming.md. Every change is a pull request; CODEOWNERS routes review.
+Runbooks are in this repo and nowhere else.

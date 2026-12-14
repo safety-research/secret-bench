@@ -1,0 +1,14 @@
+{
+  "python.defaultInterpreterPath": "${userHome}/.venvs/chiswell-research/bin/python",
+  "python.testing.unittestEnabled": true,
+  "python.testing.unittestArgs": ["-v", "-s", "signals/tests", "-p", "test_*.py"],
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.formatOnSave": true
+  },
+  "files.exclude": {
+    "**/__pycache__": true,
+    "artifacts/": true,
+    "data/cache/": true
+  }
+}

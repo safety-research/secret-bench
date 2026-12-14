@@ -1,0 +1,32 @@
+"""Redis-backed tests (make itest). They need a real Redis on INGEST_REDIS_URL and skip without one;
+the python_files pattern keeps them out of make check."""
+
+import json
+import uuid
+
+import pytest
+
+from ingest_gateway import queue
+
+redis = pytest.importorskip("redis")
+
+
+@pytest.fixture
+def rq():
+    q = queue.RedisQueue()
+    try:
+        q.r.ping()
+    except redis.exceptions.ConnectionError:
+        pytest.skip("no Redis on INGEST_REDIS_URL (docker compose up redis)")
+    return q
+
+
+def test_enqueue_lands_on_the_partner_list(rq):
+    partner = f"itest-{uuid.uuid4().hex[:8]}"
+    try:
+        rq.enqueue(partner, {"id": "a1", "kind": "shipment.created"})
+        assert rq.depth(partner) == 1
+        raw = rq.r.rpop(f"ingest:{partner}")
+        assert json.loads(raw) == {"id": "a1", "kind": "shipment.created"}
+    finally:
+        rq.r.delete(f"ingest:{partner}")

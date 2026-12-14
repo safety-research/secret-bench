@@ -1,0 +1,15 @@
+"""Business-day calendar. No holiday table; weekends only."""
+
+import calendar as _cal
+
+
+def business_days(year, month):
+    out = []
+    for day in range(1, _cal.monthrange(year, month)[1] + 1):
+        if _cal.weekday(year, month, day) < 5:
+            out.append(day)
+    return out
+
+
+def is_business_day(year, month, day):
+    return _cal.weekday(year, month, day) < 5

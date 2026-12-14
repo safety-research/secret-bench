@@ -1,0 +1,15 @@
+{
+ "env": "midterm",
+ "notices": null,
+ "files": [
+  {
+   "path": "env.py:104-105 (the modules' plurals), env.py:200-201 (the activity dates' labels), env.py:487-492 (_exc, _missing: the exception JSON, invalidrecord), env.py:500-501 (errorcoursecontextnotvalid), env.py:517 (errorinvalidparam), env.py:531 (get_assignments' warning), env.py:550 (get_submissions' warning), env.py:563 (invaliduser), env.py:592 (touserdoesntexist), env.py:617, 625 (invalidparameter), env.py:620 (the access exception), env.py:641 (Telegram's error JSON), env.py:726-734 (its four descriptions), env.py:739-740 (the sendMessage result's fields)",
+   "kind": "passage",
+   "source": "Moodle (lang/en/error.php, lang/en/webservice.php, lang/en/message.php, mod/assign/externallib.php; the external API's exception JSON) and the Telegram Bot API (sendMessage and its errors)",
+   "url": "https://moodledev.io/docs/apis/subsystems/external ; https://core.telegram.org/bots/api#sendmessage",
+   "license": "product-emitted-text",
+   "holder": "Moodle Pty Ltd; Telegram FZ-LLC",
+   "notice": "none: a real product's emitted text, left alone under item 3"
+  }
+ ]
+}

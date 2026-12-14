@@ -1,0 +1,23 @@
+# ADR 0003: families resolve through the registry
+
+Status: Accepted
+Date: {{ adr_0003_date }}
+Author: Katie Doran
+
+## Context
+
+The backtester imported signal modules directly, so a family existed in as many
+places as there were configs naming it, and retiring one meant finding every
+import by hand.
+
+## Decision
+
+`signals.registry` is the one place a family name becomes a callable.
+`backtest.engine` resolves through it and nowhere else; a family that is not
+registered is not tradable. Decayed families stay registered but refuse to
+resolve, so an old config fails loudly instead of running a retired signal.
+
+## Consequences
+
+A deprecation has to land in the registry to be real. Imports between families
+are not policed by the registry.

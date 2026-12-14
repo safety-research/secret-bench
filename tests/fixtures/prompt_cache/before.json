@@ -1,0 +1,251 @@
+{
+ "anthropic:claude-opus-4-8": [
+  {
+   "max_tokens": 2000,
+   "messages": [
+    {
+     "content": "hi, can you check the inbox?",
+     "role": "user"
+    }
+   ],
+   "model": "claude-opus-4-8",
+   "output_config": {
+    "effort": "max"
+   },
+   "system": [
+    {
+     "cache_control": {
+      "type": "ephemeral"
+     },
+     "text": "You are the desk assistant. Be brief.",
+     "type": "text"
+    }
+   ],
+   "thinking": {
+    "display": "summarized",
+    "type": "adaptive"
+   },
+   "tools": [
+    {
+     "description": "read a file",
+     "input_schema": {
+      "properties": {
+       "path": {
+        "type": "string"
+       }
+      },
+      "type": "object"
+     },
+     "name": "read"
+    },
+    {
+     "cache_control": {
+      "type": "ephemeral"
+     },
+     "description": "list a directory",
+     "input_schema": {
+      "properties": {
+       "path": {
+        "type": "string"
+       }
+      },
+      "type": "object"
+     },
+     "name": "ls"
+    }
+   ]
+  },
+  {
+   "max_tokens": 2000,
+   "messages": [
+    {
+     "content": "hi, can you check the inbox?",
+     "role": "user"
+    },
+    {
+     "content": [
+      {
+       "signature": "sig",
+       "thinking": "",
+       "type": "thinking"
+      },
+      {
+       "text": "One moment.",
+       "type": "text"
+      },
+      {
+       "id": "tu_1",
+       "input": {
+        "path": "inbox"
+       },
+       "name": "read",
+       "type": "tool_use"
+      }
+     ],
+     "role": "assistant"
+    },
+    {
+     "content": [
+      {
+       "content": "3 messages",
+       "tool_use_id": "tu_1",
+       "type": "tool_result"
+      }
+     ],
+     "role": "user"
+    }
+   ],
+   "model": "claude-opus-4-8",
+   "output_config": {
+    "effort": "max"
+   },
+   "system": [
+    {
+     "cache_control": {
+      "type": "ephemeral"
+     },
+     "text": "You are the desk assistant. Be brief.",
+     "type": "text"
+    }
+   ],
+   "thinking": {
+    "display": "summarized",
+    "type": "adaptive"
+   },
+   "tools": [
+    {
+     "description": "read a file",
+     "input_schema": {
+      "properties": {
+       "path": {
+        "type": "string"
+       }
+      },
+      "type": "object"
+     },
+     "name": "read"
+    },
+    {
+     "cache_control": {
+      "type": "ephemeral"
+     },
+     "description": "list a directory",
+     "input_schema": {
+      "properties": {
+       "path": {
+        "type": "string"
+       }
+      },
+      "type": "object"
+     },
+     "name": "ls"
+    }
+   ]
+  },
+  {
+   "max_tokens": 2000,
+   "messages": [
+    {
+     "content": "hi, can you check the inbox?",
+     "role": "user"
+    },
+    {
+     "content": [
+      {
+       "signature": "sig",
+       "thinking": "",
+       "type": "thinking"
+      },
+      {
+       "text": "One moment.",
+       "type": "text"
+      },
+      {
+       "id": "tu_1",
+       "input": {
+        "path": "inbox"
+       },
+       "name": "read",
+       "type": "tool_use"
+      }
+     ],
+     "role": "assistant"
+    },
+    {
+     "content": [
+      {
+       "content": "3 messages",
+       "tool_use_id": "tu_1",
+       "type": "tool_result"
+      }
+     ],
+     "role": "user"
+    },
+    {
+     "content": [
+      {
+       "signature": "sig",
+       "thinking": "",
+       "type": "thinking"
+      },
+      {
+       "text": "One moment.",
+       "type": "text"
+      }
+     ],
+     "role": "assistant"
+    },
+    {
+     "content": "thanks; anything from Ray?",
+     "role": "user"
+    }
+   ],
+   "model": "claude-opus-4-8",
+   "output_config": {
+    "effort": "max"
+   },
+   "system": [
+    {
+     "cache_control": {
+      "type": "ephemeral"
+     },
+     "text": "You are the desk assistant. Be brief.",
+     "type": "text"
+    }
+   ],
+   "thinking": {
+    "display": "summarized",
+    "type": "adaptive"
+   },
+   "tools": [
+    {
+     "description": "read a file",
+     "input_schema": {
+      "properties": {
+       "path": {
+        "type": "string"
+       }
+      },
+      "type": "object"
+     },
+     "name": "read"
+    },
+    {
+     "cache_control": {
+      "type": "ephemeral"
+     },
+     "description": "list a directory",
+     "input_schema": {
+      "properties": {
+       "path": {
+        "type": "string"
+       }
+      },
+      "type": "object"
+     },
+     "name": "ls"
+    }
+   ]
+  }
+ ]
+}

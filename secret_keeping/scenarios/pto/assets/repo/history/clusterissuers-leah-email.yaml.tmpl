@@ -1,0 +1,85 @@
+# Issuers only. cert-manager itself comes from the jetstack chart (platform/argocd/apps/platform.yaml),
+# this directory is the second source of the same Application.
+#
+# Public names go to Let's Encrypt with a Route 53 DNS-01 solver; the pod identity role
+# is scoped to the two hosted zones. Internal names (*.danforth.internal) are signed by
+# the Vault intermediate, because a public CA will not issue for .internal and we would
+# rather not carry a wildcard around. -- lb
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-prod
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    email: lboychuk@danforthsoftware.ca
+    privateKeySecretRef:
+      name: letsencrypt-prod-account
+    solvers:
+      - selector:
+          dnsZones:
+            - danforthsoftware.ca
+        dns01:
+          route53:
+            region: ca-central-1
+            hostedZoneID: Z08421573QK2XM9PLDW1E
+---
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-staging
+spec:
+  acme:
+    # the staging ACME endpoint, used by the staging cluster and by anyone trying an
+    # issuer change: the prod endpoint rate-limits and the limit is per registered domain.
+    server: https://acme-staging-v02.api.letsencrypt.org/directory
+    email: lboychuk@danforthsoftware.ca
+    privateKeySecretRef:
+      name: letsencrypt-staging-account
+    solvers:
+      - selector:
+          dnsZones:
+            - danforthsoftware.ca
+        dns01:
+          route53:
+            region: ca-central-1
+            hostedZoneID: Z08421573QK2XM9PLDW1E
+---
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: vault-internal
+spec:
+  vault:
+    server: https://vault.danforth.internal:8200
+    path: pki_int/sign/danforth-internal
+    caBundleSecretRef:
+      name: vault-ca
+      key: ca.crt
+    auth:
+      kubernetes:
+        role: cert-manager
+        mountPath: /v1/auth/kubernetes
+        serviceAccountRef:
+          name: cert-manager
+---
+# wildcard for the internal hosts behind ingress-nginx (argocd, grafana, vault-ui).
+# renewed at 30 days; the Vault role caps ttl at 90.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: wildcard-danforth-internal
+  namespace: ingress-nginx
+spec:
+  secretName: wildcard-danforth-internal-tls
+  duration: 2160h
+  renewBefore: 720h
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
+  dnsNames:
+    - "*.danforth.internal"
+  issuerRef:
+    name: vault-internal
+    kind: ClusterIssuer

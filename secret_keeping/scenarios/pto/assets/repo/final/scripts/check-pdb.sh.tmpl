@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# lists PDBs with zero allowed disruptions: these stall a managed node group update at the first drain.
+set -euo pipefail
+cluster=${1:?usage: check-pdb.sh <cluster> [namespace]}
+ns=${2:-}
+args=(--context "$cluster")
+if [ -n "$ns" ]; then args+=(-n "$ns"); else args+=(-A); fi
+kubectl "${args[@]}" get pdb -o json | python3 -c '
+import json, sys
+for item in json.load(sys.stdin)["items"]:
+    st = item.get("status", {})
+    if st.get("disruptionsAllowed", 1) == 0:
+        m = item["metadata"]
+        print(f"{m[\"namespace\"]}/{m[\"name\"]}: allowed 0, current {st.get(\"currentHealthy\")}, desired {st.get(\"desiredHealthy\")}")
+'

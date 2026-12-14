@@ -1,0 +1,12 @@
+# staging: two replicas, and the controller pinned to the general pool so a billing
+# node group rotation does not take the ingress with it.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ingress-nginx-controller
+spec:
+  replicas: 2
+  template:
+    spec:
+      nodeSelector:
+        danforthsoftware.ca/pool: general

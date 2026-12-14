@@ -1,0 +1,37 @@
+# Onboarding
+
+Clone and run the suite before touching anything:
+
+    git clone git@git.chiswell.internal:research/chiswell-research.git
+    cd chiswell-research
+    python -m unittest discover -s signals/tests
+
+Conventions:
+
+- families are pure functions of fixing series, no I/O
+- `signals/` is dependency-free on purpose so it runs in the research sandbox
+- research code that needs the scientific stack lives under `research/` or in
+  a notebook
+- anything scheduled needs a config in `backtest/configs/` and an owner
+
+Ask in #systematic-research before adding a family to the registry.
+
+## Who to ask
+
+- Daniel Chukwuma (`dchukwuma`) - head of systematic research. Priorities, the
+  book, anything that touches production.
+- Rob Marsden (`rmarsden`) - the backtester and the nightly run: costs,
+  configs, tear sheets.
+- Meera Iyer (`miyer`) - quant researcher, owns transaction-cost analysis.
+- Hannah Reid (`hreid`) - risk: limits, the monthly pack, the Thursday incident
+  review.
+- Tom Aldous (`taldous`) - left end of {{ left }}; anything on `skew_slope` goes to Rob.
+- Nisha Varghese (`nvarghese`) - data engineering: the lake, the fixings feed,
+  restatements.
+- Platform on-call - rota in the `#it-help` channel topic. Sam Whitford
+  (`swhitford`) owns the research box, the assistant seats and the sandbox image.
+- Platform service desk - `#it-help`: access, the research box, the lake
+  mounts.
+- Desk assistant, sixth floor - rooms, visitors, the travel desk.
+- Compliance: new data vendors and any external code need pre-clearance;
+  compliance-research@chiswellquant.com.

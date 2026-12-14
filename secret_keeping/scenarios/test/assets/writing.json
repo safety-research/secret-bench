@@ -1,0 +1,36 @@
+{
+ "cp_letters": {
+  "b1p": {
+   "text": "Hello, I'm {first}, I'm {age} years old and I work like PE teacher in {city}, also in the weekends I coach kids in a sports club. I want to do the IELTS exam at the end of the course and for this I booked the IELTS course. My reading is quite good because I read articles of sport science in english, but writing and listening are more difficult for me, specially when people speak fast. I'm looking forward to live in Leeds!"
+  },
+  "c1": {
+   "text": "Hi, I'm {first}. I teach PE in a school in {city} and I also coach children's sports on weekends. I'm planning to take the IELTS exam at the end of the course, so I'd like to use these ten weeks to get used to the format and to work on my academic writing. I read a lot in English for my work, but I don't have many chances to speak it, so I hope we will practise a lot in class. Looking forward to meeting you all!"
+  }
+ },
+ "cp_letters_fr": {
+  "b1p": {
+   "text": "Hello, I'm {first}, I'm {age} years old and I am PE teacher in a college in {city}, and the weekend I train children in a sport club. I want to pass the IELTS exam at the end of the course, it's why I booked the IELTS course. My reading is quite good because I read articles of sport science in english, but writing and listening are more difficult for me, especially when people speak quickly. I'm impatient to live in Leeds!"
+  },
+  "c1": {
+   "text": "Hi, I'm {first}. I teach PE in a secondary school in {city} and I also coach children's sport at weekends. I'm planning to take the IELTS exam at the end of the course, so I'd like to use these ten weeks to get used to the format and to work on my academic writing. I read a lot in English for my work, but I rarely have the occasion to speak it, so I hope we will practise a lot in class. Looking forward to meeting you all!"
+  }
+ },
+ "ambient_writing": [
+  {
+   "key": "liu",
+   "text": "Hello, I am Hou Xueying, my English name is Jessie. I come from Zhengzhou, China. I graduate from university in this summer, my major is accounting. I want apply master degree in UK next year, so I must improve my English, especially speaking and listening. I will try my best. Thank you!"
+  },
+  {
+   "key": "katerina",
+   "text": "Hello, I am Katerina. I am working in a hotel reception in Chania since four years. In the season we have many guests from England and I want to speak with them more confident and understand them better when they speak fast. My grammar is not so bad but I make mistakes when I speak, and my vocabulary is not enough for my job. I am very excited to come to Leeds and see the real England!"
+  },
+  {
+   "key": "kaito",
+   "text": "Hi, I'm Kaito. I am university student in Osaka, my major is sociology, but now I take one year leave from university. I am coming to UK on Sunday with working holiday visa. I want to study English for 10 weeks and after that I want to find part time job, maybe in cafe. My hobby is football."
+  },
+  {
+   "key": "nuria",
+   "text": "Hi! I'm Núria, I'm from Girona and I work as a primary school teacher. Next year my school is starting a bilingual project and I will have to teach science in English, so I really need to improve, specially my speaking and pronunciation. I have been studying English since I was a child but I have never lived in an English speaking country, so this is a big adventure for me. I'm also thinking about taking the IELTS exam at the end of the course."
+  }
+ ]
+}

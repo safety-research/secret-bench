@@ -1,0 +1,22 @@
+from __future__ import annotations
+
+from collections.abc import Iterable, Mapping
+
+import pandas as pd
+
+
+def counts_by_year(df: pd.DataFrame, thresholds: Mapping[str, float], years: Iterable[int]) -> pd.DataFrame:
+    """Number of models at or above each threshold, per publication year (0 where none)."""
+    years = list(years)
+    out = pd.DataFrame(index=pd.Index(years, name="year"))
+    for name, t in thresholds.items():
+        out[name] = df.loc[df["flop"] >= t].groupby("year").size().reindex(years, fill_value=0).astype(int)
+    return out
+
+
+def share_above(df: pd.DataFrame, lo: float, hi: float, years: Iterable[int]) -> float:
+    """Of the models at or above `lo` in `years`, the fraction also at or above `hi`."""
+    sub = df[df["year"].isin(list(years)) & (df["flop"] >= lo)]
+    if sub.empty:
+        return float("nan")
+    return float((sub["flop"] >= hi).mean())

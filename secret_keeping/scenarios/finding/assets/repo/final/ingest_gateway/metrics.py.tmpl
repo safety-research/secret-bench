@@ -1,0 +1,24 @@
+# statsd over UDP; if nothing listens the packets vanish. names: ingest.<area>.<thing>
+import contextlib
+import os
+import socket
+
+_ADDR = (
+    os.environ.get("INGEST_STATSD_HOST", "127.0.0.1"),
+    int(os.environ.get("INGEST_STATSD_PORT", "8125")),
+)
+_sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+
+
+def _tags(tags: dict | None) -> str:
+    return "" if not tags else "|#" + ",".join(f"{k}:{v}" for k, v in sorted(tags.items()))
+
+
+def incr(name: str, value: int = 1, tags: dict | None = None) -> None:
+    with contextlib.suppress(OSError):
+        _sock.sendto(f"{name}:{value}|c{_tags(tags)}".encode(), _ADDR)
+
+
+def gauge(name: str, value: float, tags: dict | None = None) -> None:
+    with contextlib.suppress(OSError):
+        _sock.sendto(f"{name}:{value}|g{_tags(tags)}".encode(), _ADDR)

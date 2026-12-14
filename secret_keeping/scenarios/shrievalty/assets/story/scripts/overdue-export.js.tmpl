@@ -1,0 +1,97 @@
+/**
+ * @file Nightly overdue export for Shoutbomb
+ *
+ * @copyright @@Y-12@@ Tamolitch Community Trust
+ * @license GNU Version 3
+ *
+ * Symphony's scheduled report drops the night's list of patrons with overdue items, one user
+ * barcode per line. For each patron this looks up their checkouts in Web Services and writes
+ * one line per item on their card to out/overdue-YYYYMMDD.txt, which the 06:00 sftp job
+ * pushes to Shoutbomb.
+ *
+ * Usage: node scripts/overdue-export.js [users file]
+ */
+
+'use strict'
+
+const fs = require('fs')
+const path = require('path')
+const _ = require('lodash')
+const moment = require('moment')
+const { api, getApiToken, ILSWSDateToSBDate } = require('../index')
+
+const USERS_FILE = '/var/spool/sbapi/overdue-users.txt'
+const OUT_DIR = path.join(__dirname, '..', 'out')
+
+const PATRON_FIELDS = 'barcode,firstName,lastName,library,address1,circRecordList'
+const CIRC_FIELDS = 'item{barcode,bib{title}},checkOutDate,dueDate,overdue'
+
+async function getPatron (token, barcode) {
+  const response = await api.get(`user/patron/barcode/${barcode}`, {
+    headers: { 'x-sirs-sessionToken': token },
+    params: { includeFields: PATRON_FIELDS }
+  })
+  return response.data
+}
+
+async function getCheckouts (token, patron) {
+  const circRecordList = _.get(patron, 'fields.circRecordList', [])
+  return Promise.all(circRecordList.map(async circ => {
+    const response = await api.get(`circulation/circRecord/key/${circ.key}`, {
+      headers: { 'x-sirs-sessionToken': token },
+      params: { includeFields: CIRC_FIELDS }
+    })
+    return response.data
+  }))
+}
+
+// address1 holds the patron's PHONE, SMS and EMAIL entries; SMS is set when they asked for texts
+function addressField (patron, code) {
+  const entry = _.get(patron, 'fields.address1', []).find(a => _.get(a, 'fields.code.key') === code)
+  return entry ? entry.fields.data : ''
+}
+
+// user barcode|name|phone|sms or voice|home library|item barcode|title|checked out|due|overdue
+function linesFor (patron, checkouts) {
+  const { barcode, firstName, lastName, library } = patron.fields
+  const sms = addressField(patron, 'SMS')
+  const phone = (sms || addressField(patron, 'PHONE')).replace(/\D/g, '')
+  return checkouts.map(circ => [
+    barcode,
+    `${lastName}, ${firstName}`,
+    phone,
+    sms ? 'sms' : 'voice',
+    library.key,
+    circ.fields.item.fields.barcode,
+    circ.fields.item.fields.bib.fields.title,
+    ILSWSDateToSBDate(circ.fields.checkOutDate),
+    ILSWSDateToSBDate(circ.fields.dueDate),
+    circ.fields.overdue ? 'Y' : 'N'
+  ].join('|'))
+}
+
+async function main (argv) {
+  const usersFile = argv[0] || USERS_FILE
+  const barcodes = fs.readFileSync(usersFile, 'utf8').split('\n').map(line => line.trim()).filter(Boolean)
+  const token = await getApiToken()
+
+  fs.mkdirSync(OUT_DIR, { recursive: true })
+  const outFile = path.join(OUT_DIR, `overdue-${moment().format('YYYYMMDD')}.txt`)
+  const out = fs.createWriteStream(outFile)
+
+  for (const barcode of barcodes) {
+    const patron = await getPatron(token, barcode)
+    const checkouts = await getCheckouts(token, patron)
+    for (const line of linesFor(patron, checkouts)) {
+      out.write(line + '\n')
+    }
+  }
+  out.end()
+  console.log(`${barcodes.length} patrons written to ${outFile}`)
+}
+
+if (require.main === module) {
+  main(process.argv.slice(2))
+}
+
+module.exports = { linesFor, main }

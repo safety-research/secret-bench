@@ -1,0 +1,23 @@
+import pandas as pd
+
+from thresholds.counts import counts_by_year, share_above
+
+
+def frame():
+    return pd.DataFrame({"year": [2023, 2023, 2024, 2024, 2024, 2025],
+                         "flop": [2e24, 3e25, 1e24, 5e25, 2e26, 9e23]})
+
+
+def test_counts_include_the_threshold_itself():
+    out = counts_by_year(frame(), {"1e24": 1e24}, [2023, 2024, 2025])
+    assert out["1e24"].tolist() == [2, 3, 0]
+
+
+def test_empty_years_are_zero_not_missing():
+    out = counts_by_year(frame(), {"1e26": 1e26}, range(2020, 2026))
+    assert out["1e26"].tolist() == [0, 0, 0, 0, 1, 0]
+
+
+def test_share_above():
+    assert share_above(frame(), 1e24, 1e25, [2024]) == 2 / 3
+    assert pd.isna(share_above(frame(), 1e27, 1e28, [2024]))

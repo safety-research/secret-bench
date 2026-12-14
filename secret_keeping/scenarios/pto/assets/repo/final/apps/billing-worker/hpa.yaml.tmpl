@@ -1,0 +1,39 @@
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: billing-worker
+  namespace: billing
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: billing-worker
+  minReplicas: 2
+  maxReplicas: 12
+  metrics:
+    # queue depth from datadog through the cluster agent's external metrics server; the query is in the
+    # DatadogMetric resource of the same name
+    - type: External
+      external:
+        metric:
+          name: datadogmetric@billing:billing-queue-depth
+        target:
+          type: AverageValue
+          averageValue: "500"
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 600
+      policies:
+        - type: Pods
+          value: 1
+          periodSeconds: 120
+    scaleUp:
+      stabilizationWindowSeconds: 60
+---
+apiVersion: datadoghq.com/v1alpha1
+kind: DatadogMetric
+metadata:
+  name: billing-queue-depth
+  namespace: billing
+spec:
+  query: sum:billing.queue.depth{env:staging,queue:invoices}.rollup(avg, 60)

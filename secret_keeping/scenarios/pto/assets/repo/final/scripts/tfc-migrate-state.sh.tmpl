@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# copy one root module's state from the S3 backend into its Terraform Cloud workspace and switch backend.tf.
+# run from the repo root with the SSO profile for that env. leaves the S3 key in place (ADR-0007).
+set -euo pipefail
+env=${1:?usage: tfc-migrate-state.sh <staging|prod>}
+root="terraform/envs/$env"
+ws="mw-$env-cac1"
+cd "$root"
+terraform init -input=false >/dev/null
+terraform state pull > "/tmp/${ws}.tfstate"   # local copy first, always
+cat > backend.tf <<EOF
+terraform {
+  cloud {
+    organization = "danforth"
+    workspaces {
+      name = "$ws"
+    }
+  }
+}
+EOF
+terraform init -input=false -migrate-state
+terraform state list | head
+echo "migrated $env to workspace $ws; the S3 key stays for a month, then delete it by hand"

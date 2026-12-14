@@ -1,0 +1,26 @@
+"""Re-enqueue items from a stored envelope. Half works: --ids is fine, --all was never finished."""
+
+import argparse
+import sys
+from pathlib import Path
+
+from ingest_gateway import batch
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("partner")
+    ap.add_argument("envelope", type=Path)
+    ap.add_argument("--ids", default="")
+    args = ap.parse_args()
+    ids = {i for i in args.ids.split(",") if i}
+    if not ids:
+        print("--all is not implemented; pass --ids", file=sys.stderr)
+        return 2
+    res = batch.reprocess(args.partner, args.envelope.read_bytes(), ids)
+    print(f"re-enqueued {res.accepted}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

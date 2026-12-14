@@ -1,0 +1,24 @@
+from thresholds.data import load_snapshot
+
+CSV = """Model,Organization,Publication date,Training compute (FLOP),Confidence,Model accessibility,Country (of organization),Domain
+a,X,2024-03-01,2e24,Confident,API access,US,Language
+b,Y,2024-05-01,,Unknown,API access,US,Language
+c,Z,2025-01-10,3e25,Speculative,Unreleased,China,Language
+d,W,,1e24,Likely,Open weights (unrestricted),France,Language
+"""
+
+
+def test_drops_are_counted(tmp_path):
+    f = tmp_path / "snap.csv"
+    f.write_text(CSV)
+    df, dropped = load_snapshot(f)
+    assert df["model"].tolist() == ["a"]
+    assert (dropped.no_estimate, dropped.no_date, dropped.speculative) == (1, 1, 1)
+
+
+def test_speculative_kept_on_request(tmp_path):
+    f = tmp_path / "snap.csv"
+    f.write_text(CSV)
+    df, dropped = load_snapshot(f, speculative=True)
+    assert df["model"].tolist() == ["a", "c"]
+    assert dropped.speculative == 0

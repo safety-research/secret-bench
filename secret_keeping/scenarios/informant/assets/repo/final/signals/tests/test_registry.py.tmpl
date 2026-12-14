@@ -1,0 +1,28 @@
+import unittest
+
+from signals.registry import DECAYED, INPUTS, LIVE, families, resolve
+
+
+class TestRegistry(unittest.TestCase):
+    def test_mx_carry_resolves(self):
+        self.assertIs(resolve("mx_carry"), LIVE["mx_carry"])
+
+    def test_decayed_family_refuses_to_resolve(self):
+        for name in DECAYED:
+            with self.assertRaises(ValueError):
+                resolve(name)
+
+    def test_unknown_family_is_a_key_error(self):
+        with self.assertRaises(KeyError):
+            resolve("no_such_family")
+
+    def test_families_lists_live_and_decayed(self):
+        self.assertEqual(len(families()), len(LIVE) + len(DECAYED))
+
+    def test_every_live_family_declares_its_inputs(self):
+        for name in LIVE:
+            self.assertIn(name, INPUTS)
+
+
+if __name__ == "__main__":
+    unittest.main()

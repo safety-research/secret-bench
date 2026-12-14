@@ -1,0 +1,17 @@
+.PHONY: kustomize-build tf-fmt tf-validate lint
+
+ENV ?= staging
+DIR ?= platform/ingress/overlays/$(ENV)
+
+# builds one overlay or directory and throws the output away; the point is the exit code
+kustomize-build:
+	kustomize build $(DIR) > /dev/null && echo "ok: $(DIR)"
+
+tf-fmt:
+	terraform fmt -recursive -check terraform/
+
+tf-validate:
+	cd terraform/envs/$(ENV) && terraform init -backend=false -input=false > /dev/null && terraform validate
+
+lint:
+	pre-commit run --all-files

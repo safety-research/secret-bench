@@ -1,0 +1,32 @@
+import unittest
+
+from signals.basis_cash import basis_cash
+from signals.basis_ccy import basis_ccy
+
+
+class TestBasis(unittest.TestCase):
+    def setUp(self):
+        self.spot = [1.10 + 0.0005 * i for i in range(30)]
+        self.ois_base, self.ois_terms = [0.0215] * 30, [0.0435] * 30
+        # the forward at covered interest parity on the OIS differential, 30 days
+        self.fwd = [s * (1 + (0.0435 - 0.0215) * 30 / 365) for s in self.spot]
+        self.fut = [f - 0.0001 for f in self.fwd]
+
+    def test_ccy_length_mismatch_raises(self):
+        with self.assertRaises(ValueError):
+            basis_ccy(self.spot, self.fwd[:-1], self.ois_base, self.ois_terms)
+
+    def test_cash_length_mismatch_raises(self):
+        with self.assertRaises(ValueError):
+            basis_cash(self.spot, self.fwd, self.fut[:-1])
+
+    def test_ccy_is_zero_at_parity(self):
+        for b in basis_ccy(self.spot, self.fwd, self.ois_base, self.ois_terms):
+            self.assertAlmostEqual(b, 0.0)
+
+    def test_cash_positive_when_the_future_is_cheap_to_the_forward(self):
+        self.assertTrue(all(b > 0 for b in basis_cash(self.spot, self.fwd, self.fut)))
+
+
+if __name__ == "__main__":
+    unittest.main()

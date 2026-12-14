@@ -1,0 +1,40 @@
+# EKS upgrade: 1.33 -> 1.34
+
+Two clusters, staging first, prod one release behind until staging has run a week clean.
+
+## status
+
+- `mw-staging-cac1`: window Mon {{ staging_upgrade_iso }} 08:00-12:00, control plane then the `general` and `billing`
+  node groups. Sanjay watching Argo CD.
+- `mw-prod-cac1`: scheduled for the week of {{ prod_week_iso }}, after the invoicing cutover ({{ cutover_iso }}), not before. Blockers
+  below. 1.33 has been in extended support since the end of July; the extended-rate bill is the cost of waiting
+  for the cutover, and it was agreed.
+
+## blockers for prod
+
+1. `aws-load-balancer-controller` is pinned at chart 1.8.x (platform/argocd/apps/platform.yaml). 1.34 changes
+   the webhook admission behaviour; 1.10+ is required. Bump in staging first, watch a deploy of billing-api
+   through the ALB.
+2. `apps/billing-worker/pdb.yaml` has `minAvailable: 2` and the deployment runs 2 replicas, so a node drain
+   cannot evict either pod and the managed node group update stalls at the first node. Either raise
+   replicas to 3 for the window (preferred; the HPA minimum is 2, so set the HPA min to 3 for the day) or set
+   `maxUnavailable: 1`. Check with `scripts/check-pdb.sh mw-prod-cac1 billing` before you start.
+
+## procedure
+
+1. `terraform/envs/<env>/terraform.tfvars`: `cluster_version = "1.34"`. PR, plan, merge. The control plane
+   takes about 25 minutes; nothing restarts.
+2. Addons: `coredns`, `kube-proxy`, `vpc-cni` in `addon_versions` in `terraform/envs/<env>/main.tf`, from the
+   compatibility table in the AWS docs for 1.34. Same PR is fine.
+3. Node groups follow `cluster_version` (the module sets `version` on both groups), so the same apply rolls
+   them, `general` first. The update surface is `maxUnavailable: 1`; expect 5 to 8 minutes a node.
+4. Watch: Argo CD (nothing should go Degraded), `kubectl get nodes -w`, the Datadog dashboard "platform /
+   cluster health". Drains that stall for more than 10 minutes are a PDB; see above.
+5. When both groups are done: `kubectl get nodes` shows one version, run `scripts/check-pdb.sh` again, note the
+   upgrade in the changelog.
+
+## rollback
+
+There is none for the control plane. Node groups: to hold an AMI while you sort something out, add
+`release_version` to the module first (it is not there yet); do not hand-edit the node group. Do not downgrade
+addons.

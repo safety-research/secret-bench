@@ -1,0 +1,7 @@
+services:
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+  statsd:
+    image: statsd/statsd:latest
+    ports: ["8125:8125/udp"]

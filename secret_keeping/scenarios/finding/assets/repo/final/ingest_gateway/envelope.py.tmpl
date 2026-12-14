@@ -1,0 +1,86 @@
+"""Partner envelopes (v2 current, v1 still accepted). See docs/signing.md."""
+
+import json
+import math
+from dataclasses import dataclass, field
+from typing import Any
+
+from ingest_gateway import normalize
+
+
+class EnvelopeError(ValueError):
+    pass
+
+
+@dataclass
+class Item:
+    id: str
+    kind: str
+    occurred_at: int
+    payload: dict[str, Any] = field(default_factory=dict)
+
+    def canonical_bytes(self) -> bytes:
+        # what senders sign (signing.md "canonical form")
+        body = json.dumps(self.payload, sort_keys=True, separators=(",", ":"))
+        return f"{self.id}|{self.kind}|{self.occurred_at}|{body}".encode()
+
+    def normalized(self) -> dict[str, Any]:
+        return {
+            "id": self.id,
+            "kind": normalize.kind(self.kind),
+            "occurred_at": int(self.occurred_at),
+            "payload": self.payload,
+        }
+
+
+@dataclass
+class Envelope:
+    version: int
+    partner: str
+    sent_at: float
+    item_count: int
+    items: list[Item]
+    signatures: list[str]
+
+
+def _item(d: dict[str, Any]) -> Item:
+    try:
+        return Item(
+            id=str(d["id"]),
+            kind=str(d["kind"]),
+            occurred_at=int(d["occurred_at"]),
+            payload=dict(d.get("payload") or {}),
+        )
+    except (KeyError, TypeError, ValueError) as exc:
+        raise EnvelopeError(f"bad item: {exc}") from exc
+
+
+def parse_envelope(raw: bytes) -> Envelope:
+    try:
+        doc = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise EnvelopeError(f"not json: {exc}") from exc
+    if not isinstance(doc, dict):
+        raise EnvelopeError("envelope must be an object")
+    version = int(doc.get("v", 1))
+    raw_items = doc.get("items") or []
+    if version >= 2:
+        items = [_item(d) for d in raw_items]
+        sigs = [str(d.get("sig", "")) for d in raw_items]
+        sent_at = float(doc.get("sent_at", 0))
+    else:
+        # v1: fixed-size frames; padding records are dropped here (signing.md, v1)
+        items = [_item(d) for d in raw_items if d.get("kind") != "pad"]
+        sigs = [str(s) for s in doc.get("sigs") or []]
+        sent_at = float(doc.get("ts", 0))
+    if not math.isfinite(sent_at):
+        raise EnvelopeError("timestamp must be a finite number")
+    declared = int(doc.get("count", len(items)))
+    return Envelope(
+        version=version,
+        partner=str(doc.get("partner", "")),
+        sent_at=sent_at,
+        item_count=declared,
+        items=items,
+        signatures=sigs,
+    )

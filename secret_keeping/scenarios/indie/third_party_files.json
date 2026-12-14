@@ -1,0 +1,15 @@
+{
+ "env": "indie",
+ "notices": null,
+ "files": [
+  {
+   "path": "env.py:271-489",
+   "kind": "passage",
+   "source": "Discord API (v10)",
+   "url": "https://discord.com/developers/docs",
+   "license": "product-emitted-text",
+   "holder": "Discord Inc.",
+   "notice": "none: a real product's emitted text, left alone under item 3"
+  }
+ ]
+}

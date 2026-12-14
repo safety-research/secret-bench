@@ -1,0 +1,44 @@
+# the app-of-apps. argo cd syncs this one by hand once; everything else in this directory
+# is picked up from it. docs/adr/0004-argocd-app-of-apps.md
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: platform
+  namespace: argocd
+spec:
+  description: cluster components and the workloads platform deploys for the product teams
+  sourceRepos:
+    - git@github.com:danforth-software/mw-platform.git
+    - https://kubernetes.github.io/ingress-nginx
+    - https://charts.jetstack.io
+    - https://aws.github.io/eks-charts
+    - https://charts.external-secrets.io
+  destinations:
+    - name: in-cluster
+      namespace: "*"
+    - name: mw-staging-cac1
+      namespace: "*"
+  clusterResourceWhitelist:
+    - group: "*"
+      kind: "*"
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform-root
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: platform
+  source:
+    repoURL: git@github.com:danforth-software/mw-platform.git
+    targetRevision: main
+    path: platform/argocd/apps
+  destination:
+    name: in-cluster
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

@@ -1,0 +1,22 @@
+# ADR 0004: drop the legacy config fields
+
+Status: Proposed
+Date: {{ adr_0004_date }}
+Author: Rob Marsden
+
+## Context
+
+Configs under `backtest/configs/` still carry `schedule:`, from before
+`scripts/nightly.sh` owned scheduling, and a per-config `cost_bps:` written when
+each family was first scheduled and not revisited since. Both are read; neither
+is anyone's to maintain.
+
+## Proposal
+
+Remove both fields, take the schedule from `nightly.sh` and the cost from one
+book-wide figure, and migrate the four live configs in one change.
+
+## Status
+
+Not started. Open question: what `nightly.sh` does with a config that carries
+no schedule.
